@@ -46,7 +46,6 @@ const CakeTiles = ({ ModalSeeMoreCake, Cakes }) => {
             data-bs-toggle="modal"
             data-bs-target="#NoreesCakeSeeMoreModal"
             onClick={() => {
-              console.log(Object.keys(cake));
               ModalSeeMoreCake(JSON.parse(JSON.stringify(cake)));
             }}
           >

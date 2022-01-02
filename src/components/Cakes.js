@@ -29,7 +29,6 @@ const Cake = ({
     Tags: "Tags Loading...",
   });
   const filterCakesTags = async () => {
-    console.log(BackupCakes);
     setBackupCakes(Cakes);
     ActiveCakeTags.map((ACT) => {
       return setBackupCakes(() =>
@@ -53,7 +52,6 @@ const Cake = ({
   };
   const HandleACTsInURL = async () => {
     if (location.search !== "") {
-      console.log(location);
       if (location.search.includes("+")) {
         location.search.split("+").map((CSearcher) => {
           // const cakeSearcher = CSearcher;
@@ -83,21 +81,13 @@ const Cake = ({
     HandleACTsInURL();
     // eslint-disable-next-line
   }, [Cakes]);
-  useEffect(() => {
-    console.log("SeeMoreCakesModal");
-    console.log(SeeMoreCakesModal);
-  }, [SeeMoreCakesModal]);
+
   useEffect(() => {
     filterCakesTags();
     // eslint-disable-next-line
   }, [ActiveCakeTags]);
   const ModalSeeMoreCake = async (MCakeInfo) => {
-    // const GroupedObjectVK = Object.fromEntries(
-    //   MCakeInfo.forEach(([key, value]) => [key, value])
-    // );
-    // console.log(GroupedObjectVK);
-    // console.log("MCakeInfo");
-    // console.log(Object.entries(MCakeInfo));
+
     setSeeMoreCakesModal(MCakeInfo);
   };
   const ToggleShowAllCakes = async (Cakes) => {

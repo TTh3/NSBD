@@ -330,7 +330,6 @@ const Admin = ({
                                 let ClonedCakes = JSON.parse(
                                   JSON.stringify(AdminCakes)
                                 );
-                                console.log(ClonedCakes);
 
                                 ClonedCakes[AdminCakes.length - i - 1][key] =
                                   e.target.value === ""

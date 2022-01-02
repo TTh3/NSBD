@@ -36,7 +36,6 @@ const CakeTilesAdmin = ({ Cakes, AdminCakes, setAdminCakes, setRCakes }) => {
                   onChange={(e) =>
                     setAdminCakes(() => {
                       let ClonedCakes = JSON.parse(JSON.stringify(AdminCakes));
-                      console.log(ClonedCakes);
 
                       ClonedCakes[CakesIndex][key] =
                         e.target.value === "" ? cake[key] : e.target.value;
