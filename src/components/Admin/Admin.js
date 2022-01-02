@@ -1,0 +1,401 @@
+import React, { useEffect, useState } from "react";
+import { Img } from "react-image";
+import CakeTilesAdmin from "./CakeTilesAdmin";
+import EditfetchCakes from "../FetchCakes/EditfetchCakes";
+const Admin = ({
+  Cakes,
+  setdisplayNavNFooter,
+  AdminCakes,
+  setAdminCakes,
+  setRCakes,
+  FixedCakes,
+  setFixedCakes,
+  getCakes,
+}) => {
+  const [AddedCakeTiles, setAddedCakeTiles] = useState([]);
+  const [BackupEditableAddedCakeTiles, setBackupEditableAddedCakeTiles] =
+    useState([]);
+  const [EditableAddedCakeTiles, setEditableAddedCakeTiles] = useState([]);
+  const [AdminCCResponse, setAdminCCResponse] = useState([
+    "none",
+    "Cakes Updating...",
+    "block",
+  ]);
+  const [ChangeAdminSearchCTInput, setChangeAdminSearchCTInput] = useState("");
+  const [AdminCountResponse, setAdminCountResponse] =
+    useState("Loading Cakes...");
+  // TODO: Create a yt tutorial for inputing Image Links
+  const AdminGuideModalBodyContent = [
+    ["Tips", "Use a non-handheld device. (e.g Computer or Laptop)"],
+    [
+      "Reminder",
+      "As you can see in each Cake Tile have a second input with a label that says, 'Image Link' and this specific input only accepts image links. Here is a video tutorial for this step: ",
+      `If you ever need to restart, feel free to click the "Refresh" button located in the first tile.`,
+      `At each 'Price' inputs, it is recommended to add "PH Pesos" at the end of the number.`,
+      `At each 'Tags' inputs, to add multiple tags, separate each tag with a comma.`,
+      `Do not forget to click "Save Changes" after you finished.`,
+    ],
+    [
+      "To Edit A Cake",
+      "Using the search bar or just scrolling through, find the cake you want to edit.",
+      `After you found the cake you want to edit, you should see the current value of each inputs. Click on the input you want to edit and type the value you want it to be.`,
+      `After editing, you can then consider clicking the "Preview" button at the tile's bottom section. This will store all the editable inputs' texts only in the frontend state of the tile.`,
+    ],
+    [
+      "To Add A Cake",
+      `Looking at the first tile, click on the "Add +" button.`,
+      `You'll then see a fresh cake tile with this site's logo and some inputs. This is where the editing process begins.`,
+      `Click on the input you'll be editing and as you type, the input's value will automatically be updated`,
+      `After completing last step, you can then consider clicking the "Preview" button at the tile's bottom section. This will store all the editable inputs' texts only in the frontend state of the tile.`,
+      `We are finished!`,
+    ],
+    [
+      "To Delete A Cake",
+      `Using the search bar or just scrolling through, find the cake you want to delete.`,
+      `After you found the cake you want to delete, click the "Delete [Name of the Cake]" button located at the bottom of the cake tile.`,
+    ],
+  ];
+
+  const AdminFilterCakeTiles = async (AdminSearchCTInput) => {
+    setRCakes(AdminCakes);
+    setEditableAddedCakeTiles(BackupEditableAddedCakeTiles);
+    setEditableAddedCakeTiles(() => {
+      return EditableAddedCakeTiles.filter(
+        (cake) =>
+          cake.Tags.toLowerCase().includes(AdminSearchCTInput.toLowerCase()) ||
+          cake.Name.toLowerCase().includes(AdminSearchCTInput.toLowerCase()) ||
+          cake.Description.toLowerCase().includes(
+            AdminSearchCTInput.toLowerCase()
+          )
+      );
+    });
+    setRCakes(() => {
+      return AdminCakes.filter(
+        (cake) =>
+          cake.Tags.toLowerCase().includes(AdminSearchCTInput.toLowerCase()) ||
+          cake.Name.toLowerCase().includes(AdminSearchCTInput.toLowerCase()) ||
+          cake.Description.toLowerCase().includes(
+            AdminSearchCTInput.toLowerCase()
+          )
+      );
+    });
+  };
+
+  useEffect(() => {
+    setdisplayNavNFooter("none");
+  }, [getCakes, setdisplayNavNFooter]);
+  useEffect(
+    () =>
+      Cakes.length
+        ? setAdminCountResponse(
+            `Showing ${Cakes.length + AddedCakeTiles.length} Cakes`
+          )
+        : setAdminCountResponse(`No Cakes Shown.`),
+    // eslint-disable-next-line
+    [Cakes]
+  );
+
+  return (
+    <>
+      <div
+        className="modal fade"
+        id="AdminGuideModal"
+        tabIndex="-1"
+        aria-labelledby="AdminGuideModalLabel"
+        aria-hidden="true"
+      >
+        <div className="modal-dialog">
+          <div className="modal-content">
+            <div className="modal-header py-2">
+              <h4 className="modal-title" id="AdminGuideModal_title">
+                <img src="./apple-icon-114x114.png" alt="LogoNoree" />
+                Admin Guide
+              </h4>
+              <button
+                type="button"
+                className="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Close"
+              ></button>
+            </div>
+            <div className="modal-body">
+              <h5>Please read through the guide carefully:</h5>
+              {AdminGuideModalBodyContent.map((AGMBC) => (
+                <li key={`AdminGuideModalBodyContent${AGMBC[0]}`}>
+                  <h5>{AGMBC[0]}</h5>
+                  <span>
+                    {AGMBC.map(
+                      (value, i) =>
+                        i !== 0 && (
+                          <p key={`AdminGuideModalBodyContent${AGMBC[0] + i}`}>
+                            {i + ". " + value}
+                          </p>
+                        )
+                    )}
+                  </span>
+                </li>
+              ))}
+            </div>
+            <div className="modal-footer">
+              <button
+                className="btn btn-light-success opac"
+                data-bs-dismiss="modal"
+              >
+                I understand!
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        className={`Admin_Content_Change_Response d-${AdminCCResponse[0]} position-absolute top-50 start-50 translate-middle text-center px-5 py-4 rounded shadow`}
+      >
+        <img src="./img/logo_noree.jpg" alt="NoreesLogo" />
+        <p>
+          <span>{AdminCCResponse[1]}</span>{" "}
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            fill="currentColor"
+            className={`bi bi-arrow-clockwise d-${AdminCCResponse[2]} mx-auto`}
+            viewBox="0 0 16 16"
+          >
+            <path
+              fillRule="evenodd"
+              d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"
+            />
+            <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z" />
+          </svg>
+        </p>
+      </div>
+      <div className="Admin-nav d-flex p-3 border-bottom">
+        <div className="left-admin-nav d-flex align-items-center m-0 p-0">
+          <p className="mb-0 d-flex">NSDB Admin</p>
+          <input
+            type="text"
+            className="form-control mx-2"
+            placeholder="Search Cakes"
+            onKeyUp={(e) =>
+              e.keyCode === 13 && AdminFilterCakeTiles(e.target.value)
+            }
+            onChange={(e) => setChangeAdminSearchCTInput(e.target.value)}
+          />
+          <button
+            className="btn btn-color-design1 opac"
+            onClick={() => {
+              AdminFilterCakeTiles(ChangeAdminSearchCTInput);
+            }}
+          >
+            Search
+          </button>
+        </div>
+        <div className="right-admin-nav d-flex">
+          <a href="." className="btn btn-color-design1 opac">
+            Go to Home
+          </a>
+          <a
+            href="https://imgbb.com/"
+            target="blank"
+            className="btn btn-primary opac mx-1"
+          >
+            Upload Images
+          </a>
+          <button
+            className="btn btn-light-success opac"
+            onClick={() => EditfetchCakes(AdminCakes, setAdminCCResponse)}
+          >
+            Save Changes
+          </button>
+        </div>
+      </div>
+      <div className="Admin_cakes_count p-3">{AdminCountResponse}</div>
+      <div className="cake_content_wrapper-admin d-grid px-3 pb-3">
+        <div className="cake_content CContent_Add d-flex justify-content-center align-items-center">
+          <img
+            src="./ms-icon-310x310.png"
+            className="CContent_Add_Logo"
+            alt="NSDB's Logo"
+          />
+          <button
+            className="border-0"
+            onClick={() => {
+              setAdminCakes(() => {
+                const CakeTileId = AdminCakes.length
+                  ? Math.max(...AdminCakes.map((AC) => AC.id)) + 1
+                  : 0;
+                const CakeTile = {
+                  id: CakeTileId,
+                  Name: `Name Value ${CakeTileId}`,
+                  "Image Link": "https://i.ibb.co/xjNzvx6/logo-noree.jpg",
+                  Description: `Description Value ${CakeTileId}`,
+                  Price: `Price Value ${CakeTileId}`,
+                  Tags: `Popular`,
+                };
+                setAddedCakeTiles([...AddedCakeTiles, CakeTile]);
+                setEditableAddedCakeTiles([
+                  ...EditableAddedCakeTiles,
+                  CakeTile,
+                ]);
+                setFixedCakes([...FixedCakes, CakeTile]);
+                setBackupEditableAddedCakeTiles([
+                  ...BackupEditableAddedCakeTiles,
+                  CakeTile,
+                ]);
+                return [...AdminCakes, CakeTile];
+              });
+            }}
+          >
+            Add +
+          </button>
+          <p
+            className={`btn my-2`}
+            onClick={() => {
+              setRCakes([]);
+              setAdminCakes([]);
+              setTimeout(() => {
+                setRCakes(FixedCakes);
+                setAdminCakes(FixedCakes);
+              }, 1);
+              setAddedCakeTiles([]);
+              setEditableAddedCakeTiles([]);
+            }}
+          >
+            <span className="pe-1">Refresh</span>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              fill="currentColor"
+              className="bi bi-arrow-clockwise adminCT_Refresh_icon"
+              viewBox="0 0 16 16"
+            >
+              <path
+                fillRule="evenodd"
+                d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"
+              />
+              <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z" />
+            </svg>
+          </p>
+          <button
+            type="button"
+            className="btn btn-lg shadow fs-6"
+            data-bs-toggle="modal"
+            data-bs-target="#AdminGuideModal"
+          >
+            Need Help?
+          </button>
+        </div>
+
+        {AddedCakeTiles.length
+          ? AddedCakeTiles.reverse().map((ACKT, i) => (
+              <div className="cake_content" key={`ACKT${ACKT + i}`}>
+                <div className="cake_content_img">
+                  <Img
+                    src={ACKT["Image Link"]}
+                    unloader={
+                      <img
+                        src="./img/Background_SpecialCakes.png"
+                        alt="NoImage"
+                      ></img>
+                    }
+                    loader={
+                      <div className="d-flex h-100 justify-content-center align-items-center">
+                        <div
+                          className="spinner-border text-color-design1-hover"
+                          style={{ width: "3rem", height: "3rem" }}
+                          role="status"
+                        >
+                          <span className="visually-hidden">Loading...</span>
+                        </div>
+                      </div>
+                    }
+                    crossorigin="anonymous"
+                    alt={ACKT.Name}
+                  />
+                </div>
+                <div className="cake_content_text">
+                  {Object.keys(ACKT).map(
+                    (key, index) =>
+                      index !== 0 && (
+                        <p>
+                          {key}:{" "}
+                          <input
+                            type="text"
+                            //  value={cake.ImageLink}
+                            className="form-control"
+                            placeholder={ACKT[key]}
+                            onChange={(e) => {
+                              setAdminCakes(() => {
+                                let ClonedCakes = JSON.parse(
+                                  JSON.stringify(AdminCakes)
+                                );
+                                console.log(ClonedCakes);
+
+                                ClonedCakes[AdminCakes.length - i - 1][key] =
+                                  e.target.value === ""
+                                    ? ACKT[key]
+                                    : e.target.value;
+                                return ClonedCakes;
+                              });
+                              setEditableAddedCakeTiles(() => {
+                                let ClonedEACT = JSON.parse(
+                                  JSON.stringify(EditableAddedCakeTiles)
+                                );
+                                ClonedEACT[AddedCakeTiles.indexOf(ACKT)][key] =
+                                  e.target.value === ""
+                                    ? ACKT[key]
+                                    : e.target.value;
+                                setBackupEditableAddedCakeTiles(ClonedEACT);
+                                return ClonedEACT;
+                              });
+                            }}
+                          />
+                        </p>
+                      )
+                  )}
+                </div>
+                <div className="cake_content_admin_btn d-flex">
+                  <button
+                    className="btn btn-light-success opac me-1"
+                    onClick={() => setAddedCakeTiles(EditableAddedCakeTiles)}
+                  >
+                    Preview
+                  </button>
+                  <button
+                    className="btn btn-color-design1 opac"
+                    onClick={() => {
+                      setAddedCakeTiles(
+                        AddedCakeTiles.filter((ADCT) => ADCT.id !== ACKT.id)
+                      );
+                      setEditableAddedCakeTiles(
+                        EditableAddedCakeTiles.filter(
+                          (EADCT) => EADCT.id !== ACKT.id
+                        )
+                      );
+                      setAdminCakes(
+                        AdminCakes.filter((AC) => AC.id !== ACKT.id)
+                      );
+                    }}
+                  >
+                    Delete '{ACKT.Name}'{" "}
+                    <span style={{ color: "var(--bs-red)", marginLeft: "5px" }}>
+                      &#215;
+                    </span>
+                  </button>
+                </div>
+              </div>
+            ))
+          : null}
+        <CakeTilesAdmin
+          Cakes={Cakes}
+          setRCakes={setRCakes}
+          AdminCakes={AdminCakes}
+          setAdminCakes={setAdminCakes}
+        />
+      </div>
+    </>
+  );
+};
+
+export default Admin;

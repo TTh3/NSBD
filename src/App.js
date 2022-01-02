@@ -1,25 +1,113 @@
-import logo from './logo.svg';
-import './App.css';
+// Module Exports
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { useEffect, useState } from "react";
+// Components
+import AbsoluteContent from "./components/AbsoluteContent";
+import Header from "./components/Header";
+import MainHeaderContent from "./components/MainHeaderContent";
+import Main from "./components/Main";
+import BakeryGoogleMaps from "./components/BakeryGoogleMaps";
+import Footer from "./components/Footer";
+import ScrollToTop from "./components/Small_Components/ScrollToTop";
+// Single Pages
+import Cakes from "./components/Cakes";
+import About from "./components/About";
+import Contact from "./components/Contact";
+import Admin from "./components/Admin/Admin";
+// FetchAPI
+import fetchCakes from "./components/FetchCakes/fetchCakes";
+// Style Sheets
+import "./App.css";
 
-function App() {
+const App = () => {
+  const [FixedCakes, setFixedCakes] = useState([]);
+  const [RCakes, setRCakes] = useState([]);
+  const [AdminCakes, setAdminCakes] = useState([]);
+  const [BackupCakes, setBackupCakes] = useState([]);
+  const [AreCakesLoading, setAreCakesLoading] = useState("Loading Cakes...");
+  const [displayNavNFooter, setdisplayNavNFooter] = useState("flex");
+  const getCakes = async () => {
+    const CakesFromServer = await fetchCakes();
+    setBackupCakes(CakesFromServer);
+    setRCakes(CakesFromServer);
+    setAdminCakes(CakesFromServer);
+    setFixedCakes(CakesFromServer);
+    setAreCakesLoading("No Cakes to Display...");
+    setdisplayNavNFooter("flex");
+  };
+  useEffect(() => {
+    getCakes();
+  }, []);
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <Router>
+      <ScrollToTop />
+      <AbsoluteContent />
+      <Header Hdisplay={displayNavNFooter} />
+      <Routes>
+        <Route
+          path="/"
+          exact
+          element={
+            <>
+              <MainHeaderContent Cakes={RCakes} />
+              <Main Cakes={RCakes} />
+              <BakeryGoogleMaps />
+            </>
+          }
+        />
+        <Route
+          path="/Cakes"
+          exact
+          element={
+            <>
+              <Cakes
+                Cakes={RCakes}
+                BackupCakes={BackupCakes}
+                setBackupCakes={setBackupCakes}
+                AreCakesLoading={AreCakesLoading}
+              />
+            </>
+          }
+        />
+        <Route
+          path="/About"
+          exact
+          element={
+            <>
+              <About />
+            </>
+          }
+        />
+        <Route
+          path="/Contact"
+          exact
+          element={
+            <>
+              <Contact />
+              <BakeryGoogleMaps />
+            </>
+          }
+        />
+        <Route
+          path="/NSDB-admin-grulla"
+          exact
+          element={
+            <Admin
+              Cakes={RCakes}
+              setRCakes={setRCakes}
+              setdisplayNavNFooter={setdisplayNavNFooter}
+              AdminCakes={AdminCakes}
+              setAdminCakes={setAdminCakes}
+              FixedCakes={FixedCakes}
+              setFixedCakes={setFixedCakes}
+              getCakes={getCakes}
+            />
+          }
+        />
+      </Routes>
+      <Footer Fdisplay={displayNavNFooter} />
+    </Router>
   );
-}
+};
 
 export default App;
