@@ -4,7 +4,6 @@ const EditfetchCakes = async (AdminCakes, setAdminCCResponse) => {
   ClonedCAC.map((CAC, i) => {
     CAC.id = i;
   });
-  alert(ClonedCAC);
   fetch("https://api.jsonbin.io/v3/b/6194d84c01558c731cc3dac8", {
     method: "PUT",
     headers: {
