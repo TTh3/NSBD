@@ -318,7 +318,7 @@ const Admin = ({
                   {Object.keys(ACKT).map(
                     (key, index) =>
                       index !== 0 && (
-                        <p>
+                        <p key={"cake_content" + key + index}>
                           {key}:{" "}
                           <input
                             type="text"
