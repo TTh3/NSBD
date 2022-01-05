@@ -29,7 +29,7 @@ const Admin = ({
     ["Tips", "Use a non-handheld device. (e.g Computer or Laptop)"],
     [
       "Reminder",
-      "As you can see in each Cake Tile have a second input with a label that says, 'Image Link' and this specific input only accepts image links. Here is a video tutorial for this step: ",
+      `As you can see in each Cake Tile have a second input with a label that says, 'Image Link' and this specific input only accepts image links. There are 2 ways to get this working, first way is to copy the image's link address which then will be pasted to your desired specific "Image Link" input. The second way is to upload the image from your device to the website, "https://imgbb.com/", a button shortcut to this website is located at the navbaar with a label saying, "Upload Images". Opening the site, you will see the "Start Uploading" Button, click on it and find the image you want to upload, click the "Upload" button and after the image has processed, click the option list and press "Direct links", click the copy button which then will be pasted to your desired specific "Image Link" input.`,
       `If you ever need to restart, feel free to click the "Refresh" button located in the first tile.`,
       `At each 'Price' inputs, it is recommended to add "PH Pesos" at the end of the number.`,
       `At each 'Tags' inputs, to add multiple tags, separate each tag with a comma.`,
