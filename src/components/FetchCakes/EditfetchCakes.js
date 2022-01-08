@@ -3,14 +3,14 @@ const EditfetchCakes = async (AdminCakes, setAdminCCResponse) => {
   // eslint-disable-next-line
   ClonedCAC.map((CAC, i) => {
     CAC.id = i;
-  });
-  fetch("https://api.jsonbin.io/v3/b/6194d84c01558c731cc3dac8", {
+  }); //61d95f0039a33573b3255962
+  fetch("https://api.jsonbin.io/v3/b/61d95f0039a33573b3255962", {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
       "X-Bin-Versioning": "false",
       "X-Master-Key":
-        "$2b$10$IUAEInX3ex4bHs9OQYkyg.d4ACaeK7RpSWl868diyus9.oD.NKtwO",
+        "$2b$10$y9FdGidk5Nlm4of20dRw5OOyp3S6NUY5stYNUPaPx9o138uJterUe",
     },
     body: JSON.stringify(ClonedCAC),
   })
