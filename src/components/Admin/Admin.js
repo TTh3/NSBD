@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Img } from "react-image";
+import { useStateWithCallbackLazy } from "use-state-with-callback";
 import CakeTilesAdmin from "./CakeTilesAdmin";
 import EditfetchCakes from "../FetchCakes/EditfetchCakes";
+
 const Admin = ({
   Cakes,
   setdisplayNavNFooter,
@@ -12,7 +14,11 @@ const Admin = ({
   setFixedCakes,
   getCakes,
 }) => {
-  const [AddedCakeTiles, setAddedCakeTiles] = useState([]);
+  useEffect(() => {
+    console.log("ADMIN");
+    console.log(AdminCakes);
+  }, [AdminCakes]);
+  const [AddedCakeTiles, setAddedCakeTiles] = useStateWithCallbackLazy([]);
   const [BackupEditableAddedCakeTiles, setBackupEditableAddedCakeTiles] =
     useState([]);
   const [EditableAddedCakeTiles, setEditableAddedCakeTiles] = useState([]);
@@ -84,6 +90,7 @@ const Admin = ({
   useEffect(() => {
     setdisplayNavNFooter("none");
   }, [getCakes, setdisplayNavNFooter]);
+
   useEffect(
     () =>
       Cakes.length
@@ -232,10 +239,19 @@ const Admin = ({
                   Price: `Price Value ${CakeTileId}`,
                   Tags: `Popular`,
                 };
-                setAddedCakeTiles([...AddedCakeTiles, CakeTile]);
+                setAddedCakeTiles([], () =>
+                  setAddedCakeTiles([CakeTile, ...EditableAddedCakeTiles], () =>
+                    setAddedCakeTiles(
+                      JSON.parse(
+                        JSON.stringify(EditableAddedCakeTiles)
+                      ).reverse()
+                    )
+                  )
+                );
+
                 setEditableAddedCakeTiles([
-                  ...EditableAddedCakeTiles,
                   CakeTile,
+                  ...EditableAddedCakeTiles,
                 ]);
                 setFixedCakes([...FixedCakes, CakeTile]);
                 setBackupEditableAddedCakeTiles([
@@ -288,110 +304,108 @@ const Admin = ({
         </div>
 
         {AddedCakeTiles.length
-          ? JSON.parse(JSON.stringify(AddedCakeTiles))
-              .reverse()
-              .map((ACKT, i) => (
-                <div className="cake_content" key={`ACKT${ACKT + i}`}>
-                  <h2 className="fs-5 btn btn-color-design1">New!</h2>
-                  <div className="cake_content_img">
-                    <Img
-                      src={ACKT["Image Link"]}
-                      unloader={
-                        <img
-                          src="./img/Background_SpecialCakes.png"
-                          alt="NoImage"
-                        ></img>
-                      }
-                      loader={
-                        <div className="d-flex h-100 justify-content-center align-items-center">
-                          <div
-                            className="spinner-border text-color-design1-hover"
-                            style={{ width: "3rem", height: "3rem" }}
-                            role="status"
-                          >
-                            <span className="visually-hidden">Loading...</span>
-                          </div>
+          ? JSON.parse(JSON.stringify(AddedCakeTiles)).map((ACKT, i) => (
+              <div className="cake_content" key={`ACKT${ACKT + i}`}>
+                <h2 className="fs-5 btn btn-color-design1">New!</h2>
+                <div className="cake_content_img">
+                  <Img
+                    src={ACKT["Image Link"]}
+                    unloader={
+                      <img
+                        src="./img/Background_SpecialCakes.png"
+                        alt="NoImage"
+                      ></img>
+                    }
+                    loader={
+                      <div className="d-flex h-100 justify-content-center align-items-center">
+                        <div
+                          className="spinner-border text-color-design1-hover"
+                          style={{ width: "3rem", height: "3rem" }}
+                          role="status"
+                        >
+                          <span className="visually-hidden">Loading...</span>
                         </div>
-                      }
-                      crossorigin="anonymous"
-                      alt={ACKT.Name}
-                    />
-                  </div>
-                  <div className="cake_content_text">
-                    {Object.keys(ACKT).map(
-                      (key, index) =>
-                        index !== 0 && (
-                          <p key={"cake_content" + key + index}>
-                            {key}:{" "}
-                            <input
-                              type="text"
-                              //  value={cake.ImageLink}
-                              className="form-control"
-                              placeholder={ACKT[key]}
-                              onChange={(e) => {
-                                setAdminCakes(() => {
-                                  let ClonedCakes = JSON.parse(
-                                    JSON.stringify(AdminCakes)
-                                  );
-
-                                  ClonedCakes[AdminCakes.length - i - 1][key] =
-                                    e.target.value === ""
-                                      ? ACKT[key]
-                                      : e.target.value;
-                                  return ClonedCakes;
-                                });
-                                setEditableAddedCakeTiles(() => {
-                                  let ClonedEACT = JSON.parse(
-                                    JSON.stringify(EditableAddedCakeTiles)
-                                  );
-                                  ClonedEACT[AddedCakeTiles.indexOf(ACKT)][
-                                    key
-                                  ] =
-                                    e.target.value === ""
-                                      ? ACKT[key]
-                                      : e.target.value;
-                                  setBackupEditableAddedCakeTiles(ClonedEACT);
-                                  return ClonedEACT;
-                                });
-                              }}
-                            />
-                          </p>
-                        )
-                    )}
-                  </div>
-                  <div className="cake_content_admin_btn d-flex">
-                    <button
-                      className="btn btn-light-success opac me-1"
-                      onClick={() => setAddedCakeTiles(EditableAddedCakeTiles)}
-                    >
-                      Preview
-                    </button>
-                    <button
-                      className="btn btn-color-design1 opac"
-                      onClick={() => {
-                        setAddedCakeTiles(
-                          AddedCakeTiles.filter((ADCT) => ADCT.id !== ACKT.id)
-                        );
-                        setEditableAddedCakeTiles(
-                          EditableAddedCakeTiles.filter(
-                            (EADCT) => EADCT.id !== ACKT.id
-                          )
-                        );
-                        setAdminCakes(
-                          AdminCakes.filter((AC) => AC.id !== ACKT.id)
-                        );
-                      }}
-                    >
-                      Delete '{ACKT.Name}'{" "}
-                      <span
-                        style={{ color: "var(--bs-red)", marginLeft: "5px" }}
-                      >
-                        &#215;
-                      </span>
-                    </button>
-                  </div>
+                      </div>
+                    }
+                    crossorigin="anonymous"
+                    alt={ACKT.Name}
+                  />
                 </div>
-              ))
+                <div className="cake_content_text">
+                  {Object.keys(ACKT).map(
+                    (key, index) =>
+                      index !== 0 && (
+                        <p key={"cake_content" + key + index}>
+                          {key}:{" "}
+                          <input
+                            type="text"
+                            //  value={cake.ImageLink}
+                            className="form-control"
+                            placeholder={ACKT[key]}
+                            onChange={(e) => {
+                              let ClonedCakes = JSON.parse(
+                                JSON.stringify(AdminCakes)
+                              );
+
+                              ClonedCakes[AdminCakes.length - i - 1][key] =
+                                e.target.value === ""
+                                  ? ACKT[key]
+                                  : e.target.value;
+                              setAdminCakes(
+                                () => {
+                                  return ClonedCakes;
+                                },
+                                () => {
+                                  setEditableAddedCakeTiles(() => {
+                                    let ClonedEACT = JSON.parse(
+                                      JSON.stringify(EditableAddedCakeTiles)
+                                    ).reverse();
+                                    ClonedEACT[i][key] =
+                                      e.target.value === ""
+                                        ? ACKT[key]
+                                        : e.target.value;
+                                    setBackupEditableAddedCakeTiles(ClonedEACT);
+                                    return ClonedEACT;
+                                  });
+                                }
+                              );
+                            }}
+                          />
+                        </p>
+                      )
+                  )}
+                </div>
+                <div className="cake_content_admin_btn d-flex">
+                  <button
+                    className="btn btn-light-success opac me-1"
+                    onClick={() => setAddedCakeTiles(EditableAddedCakeTiles)}
+                  >
+                    Preview
+                  </button>
+                  <button
+                    className="btn btn-color-design1 opac"
+                    onClick={() => {
+                      setAddedCakeTiles(
+                        AddedCakeTiles.filter((ADCT) => ADCT.id !== ACKT.id)
+                      );
+                      setEditableAddedCakeTiles(
+                        EditableAddedCakeTiles.filter(
+                          (EADCT) => EADCT.id !== ACKT.id
+                        )
+                      );
+                      setAdminCakes(
+                        AdminCakes.filter((AC) => AC.id !== ACKT.id)
+                      );
+                    }}
+                  >
+                    Delete '{ACKT.Name}'{" "}
+                    <span style={{ color: "var(--bs-red)", marginLeft: "5px" }}>
+                      &#215;
+                    </span>
+                  </button>
+                </div>
+              </div>
+            ))
           : null}
         <CakeTilesAdmin
           Cakes={Cakes}
