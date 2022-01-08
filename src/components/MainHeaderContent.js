@@ -41,24 +41,6 @@ const MainHeaderContent = ({ Cakes }) => {
             className="carousel slide shadow"
             data-bs-ride="carousel"
           >
-            <div className="carousel-indicators">
-              <button
-                type="button"
-                className="active d-none"
-                data-bs-target="#carouselMainHeader"
-                data-bs-slide-to="0"
-                aria-label="Slide 1"
-              ></button>
-              {CarouselCakes.map((Carouselcake, i) => (
-                <button
-                  key={"CI-" + Carouselcake.Name}
-                  type="button"
-                  data-bs-target="#carouselMainHeader"
-                  data-bs-slide-to={i + 1}
-                  aria-label={`Slide ${i + 2}`}
-                ></button>
-              ))}
-            </div>
             <div className="carousel-inner">
               {/* <div className="carousel-item active">
                   <img src="..." className="d-block w-100" alt="..." /> 
@@ -142,6 +124,46 @@ const MainHeaderContent = ({ Cakes }) => {
                 window.location.assign("");
               }}
             />
+          </div>
+          <div className="carousel-indicators">
+            <button
+              type="button"
+              className="active d-none"
+              data-bs-target="#carouselMainHeader"
+              data-bs-slide-to="0"
+              aria-label="Slide 1"
+            ></button>
+            {CarouselCakes.map((Carouselcake, i) => (
+              <button
+                key={"CI-" + Carouselcake.Name}
+                type="button"
+                data-bs-target="#carouselMainHeader"
+                data-bs-slide-to={i + 1}
+                aria-label={`Slide ${i + 2}`}
+              >
+                <Img
+                  src={Carouselcake["Image Link"]}
+                  unloader={
+                    <img
+                      src="./img/Background_SpecialCakes.png"
+                      alt="NoImage"
+                    ></img>
+                  }
+                  loader={
+                    <div className="d-flex w-100 h-100 justify-content-center align-items-center">
+                      <div
+                        className="spinner-border text-color-design1-hover"
+                        style={{ width: "3rem", height: "3rem" }}
+                        role="status"
+                      >
+                        <span className="visually-hidden">Loading...</span>
+                      </div>
+                    </div>
+                  }
+                  alt={"Carousel" + Carouselcake.Name}
+                />
+              </button>
+            ))}
           </div>
         </div>
       </div>
