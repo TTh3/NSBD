@@ -296,7 +296,7 @@ const Admin = ({
         </div>
 
         {AddedCakeTiles.length
-          ? JSON.parse(JSON.stringify(AddedCakeTiles)).map((ACKT, i) => (
+          ? AddedCakeTiles.map((ACKT, i) => (
               <div className="cake_content" key={`ACKT${ACKT + i}`}>
                 <h2 className="fs-5 btn btn-color-design1 opac">New!</h2>
                 <div className="cake_content_img">
@@ -351,7 +351,7 @@ const Admin = ({
                                   setEditableAddedCakeTiles(() => {
                                     let ClonedEACT = JSON.parse(
                                       JSON.stringify(EditableAddedCakeTiles)
-                                    ).reverse();
+                                    );
                                     ClonedEACT[i][key] =
                                       e.target.value === ""
                                         ? ACKT[key]
@@ -370,7 +370,9 @@ const Admin = ({
                 <div className="cake_content_admin_btn d-flex">
                   <button
                     className="btn btn-light-success opac me-1"
-                    onClick={() => setAddedCakeTiles(EditableAddedCakeTiles)}
+                    onClick={() => {
+                      setAddedCakeTiles(EditableAddedCakeTiles);
+                    }}
                   >
                     Preview
                   </button>
