@@ -235,7 +235,7 @@ const Admin = ({
                 Name: `Name Value ${CakeTileId}`,
                 "Image Link": "https://i.ibb.co/xjNzvx6/logo-noree.jpg",
                 Description: `Description Value ${CakeTileId}`,
-                Price: `Price Value ${CakeTileId}`,
+                Price: `N/A`,
                 Tags: `Popular`,
               };
               setAddedCakeTiles([], () =>
