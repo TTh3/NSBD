@@ -23,6 +23,7 @@ import "./App.css";
 const App = () => {
   const [FixedCakes, setFixedCakes] = useState([]);
   const [RCakes, setRCakes] = useState([]);
+
   const [AdminCakes, setAdminCakes] = useStateWithCallbackLazy([]);
   const [BackupCakes, setBackupCakes] = useState([]);
   const [AreCakesLoading, setAreCakesLoading] = useState("Loading Cakes...");
@@ -31,6 +32,7 @@ const App = () => {
     const CakesFromServer = await fetchCakes();
     setBackupCakes(CakesFromServer);
     setRCakes(CakesFromServer);
+
     setAdminCakes(CakesFromServer);
     setFixedCakes(CakesFromServer);
     setAreCakesLoading("No Cakes to Display...");

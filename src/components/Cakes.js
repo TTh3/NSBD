@@ -87,7 +87,6 @@ const Cake = ({
     // eslint-disable-next-line
   }, [ActiveCakeTags]);
   const ModalSeeMoreCake = async (MCakeInfo) => {
-
     setSeeMoreCakesModal(MCakeInfo);
   };
   const ToggleShowAllCakes = async (Cakes) => {
@@ -163,14 +162,17 @@ const Cake = ({
               </p>
               <p>
                 <span>Tags: </span>
-                {SeeMoreCakesModal["Tags"].split(",").map((tag) => (
-                  <button
-                    className="btn btn-sm btn-color-design1 opac"
-                    key={"SMCM" + tag}
-                  >
-                    {tag}
-                  </button>
-                ))}
+                {SeeMoreCakesModal["Tags"]
+                  .split(",")
+                  .sort()
+                  .map((tag) => (
+                    <button
+                      className="btn btn-sm btn-color-design1 opac"
+                      key={"SMCM" + tag}
+                    >
+                      {tag}
+                    </button>
+                  ))}
               </p>
             </div>
             <div className="modal-footer">

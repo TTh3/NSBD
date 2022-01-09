@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+// import { useLocation } from "react-router";
 import { Img } from "react-image";
 import { useStateWithCallbackLazy } from "use-state-with-callback";
 import CakeTilesAdmin from "./CakeTilesAdmin";
@@ -14,10 +15,7 @@ const Admin = ({
   setFixedCakes,
   getCakes,
 }) => {
-  useEffect(() => {
-    console.log("ADMIN");
-    console.log(AdminCakes);
-  }, [AdminCakes]);
+  // const location = useLocation();
   const [AddedCakeTiles, setAddedCakeTiles] = useStateWithCallbackLazy([]);
   const [BackupEditableAddedCakeTiles, setBackupEditableAddedCakeTiles] =
     useState([]);
@@ -91,16 +89,13 @@ const Admin = ({
     setdisplayNavNFooter("none");
   }, [getCakes, setdisplayNavNFooter]);
 
-  useEffect(
-    () =>
-      Cakes.length
-        ? setAdminCountResponse(
-            `Showing ${Cakes.length + AddedCakeTiles.length} Cakes`
-          )
-        : setAdminCountResponse(`No Cakes Shown.`),
-    // eslint-disable-next-line
-    [Cakes]
-  );
+  useEffect(() => {
+    Cakes.length
+      ? setAdminCountResponse(
+          `Showing ${Cakes.length + AddedCakeTiles.length} Cakes`
+        )
+      : setAdminCountResponse(`No Cakes Shown.`);
+  }, [Cakes, AddedCakeTiles]);
 
   return (
     <>

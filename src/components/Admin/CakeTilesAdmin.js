@@ -1,7 +1,21 @@
+import { useRef, useEffect, useState } from "react";
 import { Img } from "react-image";
+// import useContainerDimensions from "../Small_Components/WidthNHeightofCurrentComponent";
 const CakeTilesAdmin = ({ Cakes, AdminCakes, setAdminCakes, setRCakes }) => {
+  const [width, setWidth] = useState(0);
+  const elementRef = useRef(null);
+
+  useEffect(() => {
+    if (!elementRef.current) return;
+    setWidth(elementRef.current.getBoundingClientRect().width);
+  }, [Cakes]); //empty dependency array so it only runs once at render
+
   return Cakes.map((cake, CakesIndex) => (
-    <div className="cake_content shadow-sm" key={cake.Name + CakesIndex}>
+    <div
+      ref={elementRef}
+      className="cake_content shadow-sm"
+      key={cake.Name + CakesIndex}
+    >
       <div className="cake_content_img">
         <Img
           src={cake["Image Link"]}
@@ -28,20 +42,33 @@ const CakeTilesAdmin = ({ Cakes, AdminCakes, setAdminCakes, setRCakes }) => {
             i !== 0 && (
               <p key={cake.Name + CakesIndex + key}>
                 {key}:{" "}
+                <button
+                  className={`btn btn-sm btn-primary `}
+                  onClick={(e) =>
+                    e.target.innerHTML === "Toggle Text"
+                      ? (e.target.innerHTML = "Text: " + cake[key])
+                      : (e.target.innerHTML = "Toggle Text")
+                  }
+                  style={{ width: width - 30 }}
+                >
+                  Toggle Text
+                </button>
                 <input
                   type="text"
                   //  value={cake.ImageLink}
                   className="form-control"
                   placeholder={cake[key]}
-                  onChange={(e) =>
+                  onChange={(e) => {
                     setAdminCakes(() => {
                       let ClonedCakes = JSON.parse(JSON.stringify(AdminCakes));
 
                       ClonedCakes[CakesIndex][key] =
-                        e.target.value === "" ? cake[key] : e.target.value;
+                        e.target.value === cake[key]
+                          ? cake[key]
+                          : e.target.value;
                       return ClonedCakes;
-                    })
-                  }
+                    });
+                  }}
                 />
               </p>
             )

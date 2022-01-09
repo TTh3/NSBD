@@ -54,37 +54,44 @@ const MainHeaderContent = ({ Cakes }) => {
               <div className="carousel-item active ">
                 <img src="./img/Background_SpecialCakes.png" alt="CakeHeader" />
               </div>
-              {CarouselCakes.map((Carouselcake, i) => (
-                <div
-                  className="carousel-item"
-                  key={"CarouselCake-" + Carouselcake.Name}
-                >
-                  <p className="position-absolute">
-                    {i + 1 + " of " + CarouselCakes.length}
-                  </p>
-                  <Img
-                    src={Carouselcake["Image Link"]}
-                    unloader={
-                      <img
-                        src="./img/Background_SpecialCakes.png"
-                        alt="NoImage"
-                      ></img>
-                    }
-                    loader={
-                      <div className="d-flex h-100 justify-content-center align-items-center">
-                        <div
-                          className="spinner-border text-color-design1-hover"
-                          style={{ width: "3rem", height: "3rem" }}
-                          role="status"
-                        >
-                          <span className="visually-hidden">Loading...</span>
+              {
+                // eslint-disable-next-line
+                CarouselCakes.sort((a, b) => {
+                  if (a.Name.toLowerCase() < b.Name.toLowerCase()) return -1;
+                  if (a.Name.toLowerCase() === b.Name.toLowerCase()) return 0;
+                  if (a.Name.toLowerCase() > b.Name.toLowerCase()) return 1;
+                }).map((Carouselcake, i) => (
+                  <div
+                    className="carousel-item"
+                    key={"CarouselCake-" + Carouselcake.Name}
+                  >
+                    <p className="position-absolute">
+                      {i + 1 + " of " + CarouselCakes.length}
+                    </p>
+                    <Img
+                      src={Carouselcake["Image Link"]}
+                      unloader={
+                        <img
+                          src="./img/Background_SpecialCakes.png"
+                          alt="NoImage"
+                        ></img>
+                      }
+                      loader={
+                        <div className="d-flex h-100 justify-content-center align-items-center">
+                          <div
+                            className="spinner-border text-color-design1-hover"
+                            style={{ width: "3rem", height: "3rem" }}
+                            role="status"
+                          >
+                            <span className="visually-hidden">Loading...</span>
+                          </div>
                         </div>
-                      </div>
-                    }
-                    alt={"Carousel" + Carouselcake.Name}
-                  />
-                </div>
-              ))}
+                      }
+                      alt={"Carousel" + Carouselcake.Name}
+                    />
+                  </div>
+                ))
+              }
             </div>
             <div
               className={`carousel-controllers d-${
