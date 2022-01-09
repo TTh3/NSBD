@@ -227,39 +227,31 @@ const Admin = ({
           <button
             className="border-0"
             onClick={() => {
-              setAdminCakes(() => {
-                const CakeTileId = AdminCakes.length
-                  ? Math.max(...AdminCakes.map((AC) => AC.id)) + 1
-                  : 0;
-                const CakeTile = {
-                  id: CakeTileId,
-                  Name: `Name Value ${CakeTileId}`,
-                  "Image Link": "https://i.ibb.co/xjNzvx6/logo-noree.jpg",
-                  Description: `Description Value ${CakeTileId}`,
-                  Price: `Price Value ${CakeTileId}`,
-                  Tags: `Popular`,
-                };
-                setAddedCakeTiles([], () =>
-                  setAddedCakeTiles([CakeTile, ...EditableAddedCakeTiles], () =>
-                    setAddedCakeTiles(
-                      JSON.parse(
-                        JSON.stringify(EditableAddedCakeTiles)
-                      ).reverse()
-                    )
+              let CakeTileId = AdminCakes.length
+                ? Math.max(...AdminCakes.map((AC) => AC.id)) + 1
+                : 0;
+              let CakeTile = {
+                id: CakeTileId,
+                Name: `Name Value ${CakeTileId}`,
+                "Image Link": "https://i.ibb.co/xjNzvx6/logo-noree.jpg",
+                Description: `Description Value ${CakeTileId}`,
+                Price: `Price Value ${CakeTileId}`,
+                Tags: `Popular`,
+              };
+              setAddedCakeTiles([], () =>
+                setAddedCakeTiles([CakeTile, ...EditableAddedCakeTiles], () =>
+                  setAddedCakeTiles(
+                    JSON.parse(JSON.stringify(EditableAddedCakeTiles)).reverse()
                   )
-                );
-
-                setEditableAddedCakeTiles([
-                  CakeTile,
-                  ...EditableAddedCakeTiles,
-                ]);
-                setFixedCakes([...FixedCakes, CakeTile]);
-                setBackupEditableAddedCakeTiles([
-                  ...BackupEditableAddedCakeTiles,
-                  CakeTile,
-                ]);
-                return [...AdminCakes, CakeTile];
-              });
+                )
+              );
+              setEditableAddedCakeTiles([CakeTile, ...EditableAddedCakeTiles]);
+              setFixedCakes([...FixedCakes, CakeTile]);
+              setBackupEditableAddedCakeTiles([
+                ...BackupEditableAddedCakeTiles,
+                CakeTile,
+              ]);
+              setAdminCakes([...AdminCakes, CakeTile]);
             }}
           >
             Add +
@@ -306,7 +298,7 @@ const Admin = ({
         {AddedCakeTiles.length
           ? JSON.parse(JSON.stringify(AddedCakeTiles)).map((ACKT, i) => (
               <div className="cake_content" key={`ACKT${ACKT + i}`}>
-                <h2 className="fs-5 btn btn-color-design1">New!</h2>
+                <h2 className="fs-5 btn btn-color-design1 opac">New!</h2>
                 <div className="cake_content_img">
                   <Img
                     src={ACKT["Image Link"]}
