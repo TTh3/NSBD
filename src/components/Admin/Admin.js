@@ -70,7 +70,7 @@ const Admin = ({
   }, [AddedCakeTiles]);
 
   const AdminFilterCakeTiles = async (AdminSearchCTInput) => {
-    setRCakes(AdminCakes);
+    setRCakes(FixedCakes);
     setEditableAddedCakeTiles(BackupEditableAddedCakeTiles);
     setAddedCakeTiles(BackupEditableAddedCakeTiles);
     setEditableAddedCakeTiles(() =>
