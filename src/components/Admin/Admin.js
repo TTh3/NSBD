@@ -72,16 +72,28 @@ const Admin = ({
   const AdminFilterCakeTiles = async (AdminSearchCTInput) => {
     setRCakes(AdminCakes);
     setEditableAddedCakeTiles(BackupEditableAddedCakeTiles);
-    setEditableAddedCakeTiles(() => {
-      return EditableAddedCakeTiles.filter(
+    setAddedCakeTiles(BackupEditableAddedCakeTiles);
+    setEditableAddedCakeTiles(() =>
+      EditableAddedCakeTiles.filter(
         (cake) =>
           cake.Tags.toLowerCase().includes(AdminSearchCTInput.toLowerCase()) ||
           cake.Name.toLowerCase().includes(AdminSearchCTInput.toLowerCase()) ||
           cake.Description.toLowerCase().includes(
             AdminSearchCTInput.toLowerCase()
           )
-      );
-    });
+      )
+    );
+
+    setAddedCakeTiles(() =>
+      AddedCakeTiles.filter(
+        (cake) =>
+          cake.Tags.toLowerCase().includes(AdminSearchCTInput.toLowerCase()) ||
+          cake.Name.toLowerCase().includes(AdminSearchCTInput.toLowerCase()) ||
+          cake.Description.toLowerCase().includes(
+            AdminSearchCTInput.toLowerCase()
+          )
+      )
+    );
     setRCakes(() => {
       return AdminCakes.filter(
         (cake) =>
@@ -104,8 +116,6 @@ const Admin = ({
           `Showing ${Cakes.length + AddedCakeTiles.length} Cakes`
         )
       : setAdminCountResponse(`No Cakes Shown.`);
-
-    //eslint-disable-next-line
   }, [Cakes, AddedCakeTiles]);
 
   return (
