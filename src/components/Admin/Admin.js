@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 // import { useLocation } from "react-router";
 import { Img } from "react-image";
 import { useStateWithCallbackLazy } from "use-state-with-callback";
@@ -59,6 +59,13 @@ const Admin = ({
       `After you found the cake you want to delete, click the "Delete [Name of the Cake]" button located at the bottom of the cake tile.`,
     ],
   ];
+  const [width, setWidth] = useState(0);
+  const elementRef = useRef(null);
+
+  useEffect(() => {
+    if (!elementRef.current) return;
+    setWidth(elementRef.current.getBoundingClientRect().width);
+  }, [AddedCakeTiles]);
 
   const AdminFilterCakeTiles = async (AdminSearchCTInput) => {
     setRCakes(AdminCakes);
@@ -292,7 +299,11 @@ const Admin = ({
 
         {AddedCakeTiles.length
           ? AddedCakeTiles.map((ACKT, i) => (
-              <div className="cake_content" key={`ACKT${ACKT + i}`}>
+              <div
+                className="cake_content"
+                ref={elementRef}
+                key={`ACKT${ACKT + i}`}
+              >
                 <h2 className="fs-5 btn btn-color-design1 opac">New!</h2>
                 <div className="cake_content_img">
                   <Img
@@ -324,6 +335,17 @@ const Admin = ({
                       index !== 0 && (
                         <p key={"cake_content" + key + index}>
                           {key}:{" "}
+                          <button
+                            className={`btn btn-sm btn-primary `}
+                            onClick={(e) =>
+                              e.target.innerHTML === "Toggle Text"
+                                ? (e.target.innerHTML = "Text: " + ACKT[key])
+                                : (e.target.innerHTML = "Toggle Text")
+                            }
+                            style={{ width: width - 30 }}
+                          >
+                            Toggle Text
+                          </button>
                           <input
                             type="text"
                             //  value={cake.ImageLink}
