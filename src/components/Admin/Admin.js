@@ -70,9 +70,13 @@ const Admin = ({
   }, [AddedCakeTiles]);
 
   const AdminFilterCakeTiles = async (AdminSearchCTInput) => {
-    setRCakes(FixedCakes);
+    AdminSearchCTInput === ""
+      ? setAddedCakeTiles(EditableAddedCakeTiles)
+      : setAddedCakeTiles([]);
+    setRCakes(AdminCakes);
     setEditableAddedCakeTiles(BackupEditableAddedCakeTiles);
-    setAddedCakeTiles(BackupEditableAddedCakeTiles);
+    // setAddedCakeTiles(BackupEditableAddedCakeTiles);
+
     setEditableAddedCakeTiles(() =>
       EditableAddedCakeTiles.filter(
         (cake) =>
@@ -84,16 +88,16 @@ const Admin = ({
       )
     );
 
-    setAddedCakeTiles(() =>
-      AddedCakeTiles.filter(
-        (cake) =>
-          cake.Tags.toLowerCase().includes(AdminSearchCTInput.toLowerCase()) ||
-          cake.Name.toLowerCase().includes(AdminSearchCTInput.toLowerCase()) ||
-          cake.Description.toLowerCase().includes(
-            AdminSearchCTInput.toLowerCase()
-          )
-      )
-    );
+    // setAddedCakeTiles(() =>
+    //   AddedCakeTiles.filter(
+    //     (cake) =>
+    //       cake.Tags.toLowerCase().includes(AdminSearchCTInput.toLowerCase()) ||
+    //       cake.Name.toLowerCase().includes(AdminSearchCTInput.toLowerCase()) ||
+    //       cake.Description.toLowerCase().includes(
+    //         AdminSearchCTInput.toLowerCase()
+    //       )
+    //   )
+    // );
     setRCakes(() => {
       return AdminCakes.filter(
         (cake) =>
