@@ -32,7 +32,7 @@ const CakeTiles = ({ ModalSeeMoreCake, Cakes }) => {
           <p>
             Description:{" "}
             <span id="cake_content_description_id">
-              {cake.Description.length > 25
+              {cake.Description.length > 50
                 ? cake.Description.slice(
                     0,
                     Math.round(cake.Description.length * 0.75)

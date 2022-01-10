@@ -89,6 +89,12 @@ const MainHeaderContent = ({ Cakes }) => {
                       }
                       alt={"Carousel" + Carouselcake.Name}
                     />
+                    <Link
+                      to={`/Cakes?${Carouselcake.Name}`}
+                      className="btn btn-color-design1 opac fw-bold"
+                    >
+                      Visit This Cake!
+                    </Link>
                   </div>
                 ))
               }
