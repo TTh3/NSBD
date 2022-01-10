@@ -19,12 +19,14 @@ const Admin = ({
   const [AddedCakeTiles, setAddedCakeTiles] = useStateWithCallbackLazy([]);
   const [BackupEditableAddedCakeTiles, setBackupEditableAddedCakeTiles] =
     useState([]);
-  const [EditableAddedCakeTiles, setEditableAddedCakeTiles] = useState([]);
+  const [EditableAddedCakeTiles, setEditableAddedCakeTiles] =
+    useStateWithCallbackLazy([]);
   const [AdminCCResponse, setAdminCCResponse] = useState([
     "none",
     "Cakes Updating...",
     "block",
   ]);
+
   const [ChangeAdminSearchCTInput, setChangeAdminSearchCTInput] = useState("");
   const [AdminCountResponse, setAdminCountResponse] =
     useState("Loading Cakes...");
@@ -102,6 +104,8 @@ const Admin = ({
           `Showing ${Cakes.length + AddedCakeTiles.length} Cakes`
         )
       : setAdminCountResponse(`No Cakes Shown.`);
+
+    //eslint-disable-next-line
   }, [Cakes, AddedCakeTiles]);
 
   return (
@@ -229,31 +233,38 @@ const Admin = ({
           <button
             className="border-0"
             onClick={() => {
-              let CakeTileId = AdminCakes.length
-                ? Math.max(...AdminCakes.map((AC) => AC.id)) + 1
-                : 0;
-              let CakeTile = {
-                id: CakeTileId,
-                Name: `Name Value ${CakeTileId}`,
-                "Image Link": "https://i.ibb.co/xjNzvx6/logo-noree.jpg",
-                Description: `Description Value ${CakeTileId}`,
-                Price: `N/A`,
-                Tags: `Popular`,
-              };
-              setAddedCakeTiles([], () =>
-                setAddedCakeTiles([CakeTile, ...EditableAddedCakeTiles], () =>
-                  setAddedCakeTiles(
-                    JSON.parse(JSON.stringify(EditableAddedCakeTiles)).reverse()
+              setTimeout(() => {
+                let CakeTileId = AdminCakes.length
+                  ? Math.max(...AdminCakes.map((AC) => AC.id)) + 1
+                  : 0;
+                let CakeTile = {
+                  id: CakeTileId,
+                  Name: `Name Value ${CakeTileId}`,
+                  "Image Link": "https://i.ibb.co/xjNzvx6/logo-noree.jpg",
+                  Description: `Description Value ${CakeTileId}`,
+                  Price: `N/A`,
+                  Tags: `Popular`,
+                };
+                setAddedCakeTiles([], () =>
+                  setAddedCakeTiles([CakeTile, ...EditableAddedCakeTiles], () =>
+                    setAddedCakeTiles(
+                      JSON.parse(
+                        JSON.stringify(EditableAddedCakeTiles)
+                      ).reverse()
+                    )
                   )
-                )
-              );
-              setEditableAddedCakeTiles([CakeTile, ...EditableAddedCakeTiles]);
-              setFixedCakes([...FixedCakes, CakeTile]);
-              setBackupEditableAddedCakeTiles([
-                ...BackupEditableAddedCakeTiles,
-                CakeTile,
-              ]);
-              setAdminCakes([...AdminCakes, CakeTile]);
+                );
+                setEditableAddedCakeTiles([
+                  CakeTile,
+                  ...EditableAddedCakeTiles,
+                ]);
+                setFixedCakes([...FixedCakes, CakeTile]);
+                setBackupEditableAddedCakeTiles([
+                  ...BackupEditableAddedCakeTiles,
+                  CakeTile,
+                ]);
+                setAdminCakes([...AdminCakes, CakeTile]);
+              }, 1);
             }}
           >
             Add +
@@ -349,6 +360,7 @@ const Admin = ({
                           <input
                             type="text"
                             //  value={cake.ImageLink}
+
                             className="form-control"
                             placeholder={ACKT[key]}
                             onChange={(e) => {
@@ -396,8 +408,12 @@ const Admin = ({
                   <button
                     className="btn btn-color-design1 opac"
                     onClick={() => {
-                      setAddedCakeTiles(
-                        AddedCakeTiles.filter((ADCT) => ADCT.id !== ACKT.id)
+                      setAddedCakeTiles([], () =>
+                        setAddedCakeTiles(() => {
+                          return AddedCakeTiles.filter(
+                            (ADCT) => ADCT.id !== ACKT.id
+                          );
+                        })
                       );
                       setEditableAddedCakeTiles(
                         EditableAddedCakeTiles.filter(
