@@ -4,7 +4,7 @@ import { Img } from "react-image";
 import { useStateWithCallbackLazy } from "use-state-with-callback";
 import CakeTilesAdmin from "./CakeTilesAdmin";
 import EditfetchCakes from "../FetchCakes/EditfetchCakes";
-
+import Compress from "compress.js";
 const Admin = ({
   Cakes,
   setdisplayNavNFooter,
@@ -15,6 +15,7 @@ const Admin = ({
   setFixedCakes,
   getCakes,
 }) => {
+  const compress = new Compress();
   // const location = useLocation();
   const [AddedCakeTiles, setAddedCakeTiles] = useStateWithCallbackLazy([]);
   const [BackupEditableAddedCakeTiles, setBackupEditableAddedCakeTiles] =
@@ -35,10 +36,11 @@ const Admin = ({
     ["Tips", "Use a non-handheld device. (e.g Computer or Laptop)"],
     [
       "Reminder",
-      `As you can see in each Cake Tile have a second input with a label that says, 'Image Link' and this specific input only accepts image links. There are 2 ways to get this working, first way is to copy the image's link address which then will be pasted to your desired specific "Image Link" input. The second way is to upload the image from your device to the website, "https://imgbb.com/", a button shortcut to this website is located at the navbaar with a label saying, "Upload Images". Opening the site, you will see the "Start Uploading" Button, click on it and find the image you want to upload, click the "Upload" button and after the image has processed, click the option list and press "Direct links", click the copy button which then will be pasted to your desired specific "Image Link" input.`,
+      `As soon as you type, the value automatically changes.`,
+      `As you can see in each Cake Tile have a second input with a label that says, 'Image Link' and this specific input only accepts image links. There are 2 ways to get this working, first way is to upload the image from your device using the "Choose file" Image uploader. The Second way way is to copy the image's link address which then will be pasted to your desired specific "Image Link" input. `,
       `If you ever need to restart, feel free to click the "Refresh" button located in the first tile.`,
       `At each 'Price' inputs, it is recommended to add "PH Pesos" at the end of the number.`,
-      `At each 'Tags' inputs, to add multiple tags, separate each tag with a comma. The 'Carousel' tag displays the cake Image in the Header Image Carousel. The 'Popular' tag displays the cake Image in the "Special Cakes" section`,
+      `At each 'Tags' inputs, to add multiple tags, separate each tag with a comma. The 'Carousel' tag displays the cake Image in the Header Image Carousel. The 'Popular' tag displays the cake Image in the "Special Cakes" section.`,
       `Do not forget to click "Save Changes" after you finished.`,
     ],
     [
@@ -51,7 +53,7 @@ const Admin = ({
       "To Add A Cake",
       `Looking at the first tile, click on the "Add +" button.`,
       `You'll then see a fresh cake tile with this site's logo and some inputs. This is where the editing process begins.`,
-      `Click on the input you'll be editing and as you type, the input's value will automatically be updated`,
+      `Click on the input you'll be editing and as you type, the input's value will automatically be updated.`,
       `After completing last step, you can then consider clicking the "Preview" button at the tile's bottom section. This will store all the editable inputs' texts only in the frontend state of the tile.`,
       `We are finished!`,
     ],
@@ -63,12 +65,73 @@ const Admin = ({
   ];
   const [width, setWidth] = useState(0);
   const elementRef = useRef(null);
-
+  useEffect(() => {
+    console.log("Changed AdminCakes:");
+    console.log(AdminCakes);
+  }, [AdminCakes]);
   useEffect(() => {
     if (!elementRef.current) return;
     setWidth(elementRef.current.getBoundingClientRect().width);
   }, [AddedCakeTiles]);
+  const encodeImageFileAsURL_CakeTilesAdmin = (e, cake, CakesIndex, key) => {
+    const files = [...e.target.files];
+    compress
+      .compress(files, {
+        size: 4,
+        quality: 0.75,
+        maxWidth: 1200,
+        maxHeight: 1200,
+        resize: true,
+      })
+      .then((data) => {
+        let dataFirst = data[0];
+        setAdminCakes(() => {
+          let ClonedCakes = JSON.parse(JSON.stringify(AdminCakes));
 
+          ClonedCakes[CakesIndex][key] =
+            e.target.value === cake[key]
+              ? cake[key]
+              : dataFirst.prefix + dataFirst.data;
+          return ClonedCakes;
+        });
+      });
+  };
+  const encodeImageFileAsURL_AddedCakeTiles = (e, key, ACKT, i) => {
+    const files = [...e.target.files];
+    compress
+      .compress(files, {
+        size: 4,
+        quality: 0.75,
+        maxWidth: 1200,
+        maxHeight: 1200,
+        resize: true,
+      })
+      .then((data) => {
+        let dataFirst = data[0];
+        let ClonedCakes = JSON.parse(JSON.stringify(AdminCakes));
+
+        ClonedCakes[AdminCakes.length - i - 1][key] =
+          e.target.value === "" ? ACKT[key] : dataFirst.prefix + dataFirst.data;
+        setAdminCakes(
+          () => {
+            return ClonedCakes;
+          },
+          () => {
+            setEditableAddedCakeTiles(() => {
+              let ClonedEACT = JSON.parse(
+                JSON.stringify(EditableAddedCakeTiles)
+              );
+              ClonedEACT[i][key] =
+                e.target.value === ""
+                  ? ACKT[key]
+                  : dataFirst.prefix + dataFirst.data;
+              setBackupEditableAddedCakeTiles(ClonedEACT);
+              return ClonedEACT;
+            });
+          }
+        );
+      });
+  };
   const AdminFilterCakeTiles = async (AdminSearchCTInput) => {
     AdminSearchCTInput === ""
       ? setAddedCakeTiles(EditableAddedCakeTiles)
@@ -221,13 +284,6 @@ const Admin = ({
           <a href="." className="btn btn-color-design1 opac">
             Go to Home
           </a>
-          <a
-            href="https://imgbb.com/"
-            target="blank"
-            className="btn btn-primary opac mx-1"
-          >
-            Upload Images
-          </a>
           <button
             className="btn btn-light-success opac"
             onClick={() => EditfetchCakes(AdminCakes, setAdminCCResponse)}
@@ -361,7 +417,7 @@ const Admin = ({
                         <p key={"cake_content" + key + index}>
                           {key}:{" "}
                           <button
-                            className={`btn btn-sm btn-primary `}
+                            className={`btn btn-sm btn-primary overflow-hidden `}
                             onClick={(e) =>
                               e.target.innerHTML === "Toggle Text"
                                 ? (e.target.innerHTML = "Text: " + ACKT[key])
@@ -371,41 +427,99 @@ const Admin = ({
                           >
                             Toggle Text
                           </button>
-                          <input
-                            type="text"
-                            //  value={cake.ImageLink}
-
-                            className="form-control"
-                            placeholder={ACKT[key]}
-                            onChange={(e) => {
-                              let ClonedCakes = JSON.parse(
-                                JSON.stringify(AdminCakes)
-                              );
-
-                              ClonedCakes[AdminCakes.length - i - 1][key] =
-                                e.target.value === ""
-                                  ? ACKT[key]
-                                  : e.target.value;
-                              setAdminCakes(
-                                () => {
-                                  return ClonedCakes;
-                                },
-                                () => {
-                                  setEditableAddedCakeTiles(() => {
-                                    let ClonedEACT = JSON.parse(
-                                      JSON.stringify(EditableAddedCakeTiles)
+                          {key === "Image Link" ? (
+                            <>
+                              <input
+                                type="file"
+                                className="form-control"
+                                accept="image/*"
+                                onChange={(e) => {
+                                  e.target.files[0] &&
+                                    encodeImageFileAsURL_AddedCakeTiles(
+                                      e,
+                                      key,
+                                      ACKT,
+                                      i
                                     );
-                                    ClonedEACT[i][key] =
-                                      e.target.value === ""
-                                        ? ACKT[key]
-                                        : e.target.value;
-                                    setBackupEditableAddedCakeTiles(ClonedEACT);
-                                    return ClonedEACT;
-                                  });
-                                }
-                              );
-                            }}
-                          />
+                                }}
+                              />
+                              <input
+                                type="text"
+                                //  value={cake.ImageLink}
+
+                                className="form-control"
+                                placeholder={ACKT[key]}
+                                onChange={(e) => {
+                                  let ClonedCakes = JSON.parse(
+                                    JSON.stringify(AdminCakes)
+                                  );
+
+                                  ClonedCakes[AdminCakes.length - i - 1][key] =
+                                    e.target.value === ""
+                                      ? ACKT[key]
+                                      : e.target.value;
+                                  setAdminCakes(
+                                    () => {
+                                      return ClonedCakes;
+                                    },
+                                    () => {
+                                      setEditableAddedCakeTiles(() => {
+                                        let ClonedEACT = JSON.parse(
+                                          JSON.stringify(EditableAddedCakeTiles)
+                                        );
+                                        ClonedEACT[i][key] =
+                                          e.target.value === ""
+                                            ? ACKT[key]
+                                            : e.target.value;
+                                        setBackupEditableAddedCakeTiles(
+                                          ClonedEACT
+                                        );
+                                        return ClonedEACT;
+                                      });
+                                    }
+                                  );
+                                }}
+                              />
+                            </>
+                          ) : (
+                            <input
+                              type="text"
+                              //  value={cake.ImageLink}
+
+                              className="form-control"
+                              placeholder={ACKT[key]}
+                              onChange={(e) => {
+                                let ClonedCakes = JSON.parse(
+                                  JSON.stringify(AdminCakes)
+                                );
+
+                                ClonedCakes[AdminCakes.length - i - 1][key] =
+                                  e.target.value === ""
+                                    ? ACKT[key]
+                                    : e.target.value;
+                                setAdminCakes(
+                                  () => {
+                                    return ClonedCakes;
+                                  },
+                                  () => {
+                                    setEditableAddedCakeTiles(() => {
+                                      let ClonedEACT = JSON.parse(
+                                        JSON.stringify(EditableAddedCakeTiles)
+                                      );
+                                      ClonedEACT[i][key] =
+                                        e.target.value === ""
+                                          ? ACKT[key]
+                                          : e.target.value;
+                                      setBackupEditableAddedCakeTiles(
+                                        ClonedEACT
+                                      );
+                                      return ClonedEACT;
+                                    });
+                                  }
+                                );
+                              }}
+                            />
+                          )}
                         </p>
                       )
                   )}
@@ -453,6 +567,9 @@ const Admin = ({
           setRCakes={setRCakes}
           AdminCakes={AdminCakes}
           setAdminCakes={setAdminCakes}
+          encodeImageFileAsURL_CakeTilesAdmin={
+            encodeImageFileAsURL_CakeTilesAdmin
+          }
         />
       </div>
     </>

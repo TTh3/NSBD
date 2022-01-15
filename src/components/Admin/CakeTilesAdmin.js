@@ -1,7 +1,13 @@
 import { useRef, useEffect, useState } from "react";
 import { Img } from "react-image";
 // import useContainerDimensions from "../Small_Components/WidthNHeightofCurrentComponent";
-const CakeTilesAdmin = ({ Cakes, AdminCakes, setAdminCakes, setRCakes }) => {
+const CakeTilesAdmin = ({
+  Cakes,
+  AdminCakes,
+  setAdminCakes,
+  setRCakes,
+  encodeImageFileAsURL_CakeTilesAdmin,
+}) => {
   const [width, setWidth] = useState(0);
   const elementRef = useRef(null);
 
@@ -43,7 +49,7 @@ const CakeTilesAdmin = ({ Cakes, AdminCakes, setAdminCakes, setRCakes }) => {
               <p key={cake.Name + CakesIndex + key}>
                 {key}:{" "}
                 <button
-                  className={`btn btn-sm btn-primary `}
+                  className={`btn btn-sm btn-primary overflow-hidden `}
                   onClick={(e) =>
                     e.target.innerHTML === "Toggle Text"
                       ? (e.target.innerHTML = "Text: " + cake[key])
@@ -53,23 +59,64 @@ const CakeTilesAdmin = ({ Cakes, AdminCakes, setAdminCakes, setRCakes }) => {
                 >
                   Toggle Text
                 </button>
-                <input
-                  type="text"
-                  //  value={cake.ImageLink}
-                  className="form-control"
-                  placeholder={cake[key]}
-                  onChange={(e) => {
-                    setAdminCakes(() => {
-                      let ClonedCakes = JSON.parse(JSON.stringify(AdminCakes));
+                {key === "Image Link" ? (
+                  <>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      //  value={cake.ImageLink}
+                      className="form-control"
+                      onChange={(e) => {
+                        e.target.files &&
+                          encodeImageFileAsURL_CakeTilesAdmin(
+                            e,
+                            cake,
+                            CakesIndex,
+                            key
+                          );
+                      }}
+                    />
+                    <input
+                      type="text"
+                      //  value={cake.ImageLink}
+                      className="form-control"
+                      placeholder={cake[key]}
+                      onChange={(e) => {
+                        setAdminCakes(() => {
+                          let ClonedCakes = JSON.parse(
+                            JSON.stringify(AdminCakes)
+                          );
 
-                      ClonedCakes[CakesIndex][key] =
-                        e.target.value === cake[key]
-                          ? cake[key]
-                          : e.target.value;
-                      return ClonedCakes;
-                    });
-                  }}
-                />
+                          ClonedCakes[CakesIndex][key] =
+                            e.target.value === cake[key]
+                              ? cake[key]
+                              : e.target.value;
+                          return ClonedCakes;
+                        });
+                      }}
+                    />
+                  </>
+                ) : (
+                  <input
+                    type="text"
+                    //  value={cake.ImageLink}
+                    className="form-control"
+                    placeholder={cake[key]}
+                    onChange={(e) => {
+                      setAdminCakes(() => {
+                        let ClonedCakes = JSON.parse(
+                          JSON.stringify(AdminCakes)
+                        );
+
+                        ClonedCakes[CakesIndex][key] =
+                          e.target.value === cake[key]
+                            ? cake[key]
+                            : e.target.value;
+                        return ClonedCakes;
+                      });
+                    }}
+                  />
+                )}
               </p>
             )
         )}
