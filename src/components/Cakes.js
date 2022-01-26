@@ -2,9 +2,12 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router";
 import { Img } from "react-image";
+import { useStateWithCallbackLazy } from "use-state-with-callback";
 import ActiveTagsCakeBtn from "./Small_Components/ActiveTagsCakeBtn";
 import TagsCakeInsBtn from "./Small_Components/TagsCakeInsBtn";
 import CakeTiles from "./Small_Components/CakeTiles";
+
+// TODO: If Active Cake Tags Button is clicked get rid of it
 const Cake = ({
   Cakes,
   BackupCakes,
@@ -17,7 +20,7 @@ const Cake = ({
   // const [Cakes, setCakes] = useState([]);
   // const [BackupCakes, setBackupCakes] = useState([]);
   const [CakeTags, setCakeTags] = useState([]);
-  const [ActiveCakeTags, setActiveCakeTags] = useState([]);
+  const [ActiveCakeTags, setActiveCakeTags] = useStateWithCallbackLazy([]);
   const [SearchCakes, setSearchCakes] = useState("");
   // const [ObjectCakesValues, setObjectCakesValues] = useState([]);
   // const [AreCakesLoading, setAreCakesLoading] = useState("Loading Cakes...");
@@ -29,17 +32,22 @@ const Cake = ({
     Tags: "Tags Loading...",
   });
   const filterCakesTags = async () => {
-    setBackupCakes(Cakes);
-    ActiveCakeTags.map((ACT) => {
-      return setBackupCakes(() =>
-        BackupCakes.filter(
+    if (!ActiveCakeTags.length) {
+      setBackupCakes(Cakes);
+      return;
+    }
+    let StoreActiveCakeTags = [];
+    setBackupCakes([]);
+    for (const ACTs of ActiveCakeTags)
+      StoreActiveCakeTags.push(
+        ...(await Cakes.filter(
           (cake) =>
-            cake.Tags.toLowerCase().includes(ACT.toLowerCase()) ||
-            cake.Name.toLowerCase().includes(ACT.toLowerCase()) ||
-            cake.Description.toLowerCase().includes(ACT.toLowerCase())
-        )
+            cake.Tags.toLowerCase().includes(ACTs.toLowerCase()) ||
+            cake.Name.toLowerCase().includes(ACTs.toLowerCase()) ||
+            cake.Description.toLowerCase().includes(ACTs.toLowerCase())
+        ))
       );
-    });
+    setBackupCakes(StoreActiveCakeTags);
   };
   const FuncCakeTags = async (GroupCakes) => {
     GroupCakes.map((cake) =>
@@ -244,17 +252,28 @@ const Cake = ({
               }}
             >
               <div className="tags_cake_nav_title">
-                Active Tags: ({ActiveCakeTags.length})
+                Active Tags: (<b>{ActiveCakeTags.length}</b>)
               </div>
               <div className="tags_cake_nav ">
-                <ActiveTagsCakeBtn Tags={ActiveCakeTags} />
+                <ActiveTagsCakeBtn
+                  setBackupCakes={setBackupCakes}
+                  BackupCakes={BackupCakes}
+                  Tags={ActiveCakeTags}
+                  filterCakesTags={filterCakesTags}
+                  setActiveCakeTags={setActiveCakeTags}
+                />
               </div>
             </div>
           </div>
           <div
-            className="cake_content_wrapper p-4"
+            className="cake_content_wrapper position-relative p-4 mt-4"
             style={{ display: BackupCakes.length === 0 ? "block" : "grid" }}
           >
+            {BackupCakes.length ? (
+              <div className="cakes_num position-absolute">
+                <span>{BackupCakes.length}</span> Cakes are shown
+              </div>
+            ) : null}
             <h2
               style={{
                 display: BackupCakes.length === 0 ? "flex" : "none",
