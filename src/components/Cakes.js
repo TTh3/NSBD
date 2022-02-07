@@ -1,5 +1,5 @@
 // import { Component } from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useLayoutEffect } from "react";
 import { useLocation } from "react-router";
 import { Img } from "react-image";
 import { useStateWithCallbackLazy } from "use-state-with-callback";
@@ -11,7 +11,9 @@ import CakeTiles from "./Small_Components/CakeTiles";
 const Cake = ({
   Cakes,
   BackupCakes,
+  setCakes,
   setBackupCakes,
+  FixedCakes,
   // ActiveCakeTags,
   // setActiveCakeTags,
   AreCakesLoading,
@@ -24,6 +26,12 @@ const Cake = ({
   const [SearchCakes, setSearchCakes] = useState("");
   // const [ObjectCakesValues, setObjectCakesValues] = useState([]);
   // const [AreCakesLoading, setAreCakesLoading] = useState("Loading Cakes...");
+  const [CakesLikeResponse, setCakesLikeResponse] = useState([
+    "none",
+    "flex",
+    "Cakes Updating...",
+    "light-success",
+  ]);
   const [SeeMoreCakesModal, setSeeMoreCakesModal] = useState({
     Name: "Cake Loading...",
     "Image Link": "",
@@ -32,22 +40,22 @@ const Cake = ({
     Tags: "Tags Loading...",
   });
   const filterCakesTags = async () => {
-    if (!ActiveCakeTags.length) {
-      setBackupCakes(Cakes);
-      return;
+    if (!BackupCakes) return;
+    if (ActiveCakeTags.length === 0) {
+      return setCakes(BackupCakes);
     }
-    let StoreActiveCakeTags = [];
-    setBackupCakes([]);
-    for (const ACTs of ActiveCakeTags)
-      StoreActiveCakeTags.push(
-        ...(await Cakes.filter(
-          (cake) =>
-            cake.Tags.toLowerCase().includes(ACTs.toLowerCase()) ||
-            cake.Name.toLowerCase().includes(ACTs.toLowerCase()) ||
-            cake.Description.toLowerCase().includes(ACTs.toLowerCase())
-        ))
+    setCakes([]);
+
+    for (let ACTs of ActiveCakeTags) {
+      let filteredBackupCakes = await BackupCakes.filter(
+        (cake) =>
+          cake.Tags.toLowerCase().includes(ACTs.toLowerCase()) ||
+          cake.Name.toLowerCase().includes(ACTs.toLowerCase()) ||
+          cake.Description.toLowerCase().includes(ACTs.toLowerCase())
       );
-    setBackupCakes(StoreActiveCakeTags);
+
+      setCakes((currentCakes) => [...currentCakes, ...filteredBackupCakes]);
+    }
   };
   const FuncCakeTags = async (GroupCakes) => {
     GroupCakes.map((cake) =>
@@ -58,48 +66,49 @@ const Cake = ({
       )
     );
   };
-  const HandleACTsInURL = async () => {
-    if (location.search !== "") {
-      if (location.search.includes("+")) {
-        location.search.split("+").map((CSearcher) => {
-          // const cakeSearcher = CSearcher;
-          CSearcher.includes("?") && (CSearcher = CSearcher.substring(1));
-          CSearcher.includes("%20") && (CSearcher = decodeURI(CSearcher));
-          return (
-            CSearcher !== "" &&
-            !ActiveCakeTags.includes(CSearcher) &&
-            setActiveCakeTags((currentTag) => [...currentTag, CSearcher])
-          );
-        });
-      } else {
-        let slicedSearchLocation = location.search.slice(1);
-        slicedSearchLocation.includes("?") &&
-          (slicedSearchLocation = slicedSearchLocation.substring(1));
-        slicedSearchLocation.includes("%20") &&
-          (slicedSearchLocation = decodeURI(slicedSearchLocation));
-        !ActiveCakeTags.includes(slicedSearchLocation) &&
-          setActiveCakeTags((currentTag) => [
-            ...currentTag,
-            slicedSearchLocation,
-          ]);
-      }
+  const HandleACTsInURL = () => {
+    if (location.search === "") return;
+    if (location.search.includes("+")) {
+      location.search.split("+").map((CSearcher) => {
+        // const cakeSearcher = CSearcher;
+        CSearcher.includes("?") && (CSearcher = CSearcher.substring(1));
+        CSearcher.includes("%20") && (CSearcher = decodeURI(CSearcher));
+        return (
+          CSearcher !== "" &&
+          !ActiveCakeTags.includes(CSearcher) &&
+          setActiveCakeTags((currentTag) => [...currentTag, CSearcher])
+        );
+      });
+    } else {
+      let slicedSearchLocation = location.search.slice(1);
+      slicedSearchLocation.includes("?") &&
+        (slicedSearchLocation = slicedSearchLocation.substring(1));
+      slicedSearchLocation.includes("%20") &&
+        (slicedSearchLocation = decodeURI(slicedSearchLocation));
+      !ActiveCakeTags.includes(slicedSearchLocation) &&
+        setActiveCakeTags((currentTag) => [
+          ...currentTag,
+          slicedSearchLocation,
+        ]);
     }
   };
-  useEffect(() => {
-    HandleACTsInURL();
-    // eslint-disable-next-line
-  }, [Cakes]);
-
   useEffect(() => {
     filterCakesTags();
     // eslint-disable-next-line
   }, [ActiveCakeTags]);
+
+  useLayoutEffect(() => {
+    HandleACTsInURL();
+    // eslint-disable-next-line
+  }, []);
+  //eslint-disable-next-line
+
   const ModalSeeMoreCake = async (MCakeInfo) => {
     setSeeMoreCakesModal(MCakeInfo);
   };
   const ToggleShowAllCakes = async (Cakes) => {
     setActiveCakeTags(() => {
-      setBackupCakes(Cakes);
+      setCakes(BackupCakes);
       return [];
     });
   };
@@ -119,6 +128,74 @@ const Cake = ({
   FuncCakeTags(Cakes);
   return (
     <>
+      <div
+        className={`d-${CakesLikeResponse[0]} RequestResponse align-items-center gap-2 position-fixed btn btn-${CakesLikeResponse[3]} opac`}
+        style={{ bottom: "10px", right: "10px" }}
+      >
+        <div
+          className={`spinner-border spinner-border-sm text-light d-${CakesLikeResponse[1]}`}
+          role="status"
+        >
+          <span className="visually-hidden">Updating...</span>
+        </div>
+        <span>{CakesLikeResponse[2]}</span>
+      </div>
+      <div
+        className="modal fade"
+        id="MoreCakeTags"
+        tabIndex="-1"
+        aria-labelledby="MoreCakeTagsLabel"
+        aria-hidden="true"
+      >
+        <div className="modal-dialog">
+          <div className="modal-content">
+            <div className="modal-header">
+              <h5 className="modal-title" id="MoreCakeTagsLabel">
+                Other Cake Tags
+              </h5>
+              <button
+                type="button"
+                className="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Close"
+              ></button>
+            </div>
+            <div className="modal-body text-center">
+              {CakeTags.length > 10 &&
+                JSON.parse(JSON.stringify(CakeTags))
+                  .splice(0, 10)
+                  .sort((a, b) =>
+                    a.toLowerCase().localeCompare(b.toLowerCase())
+                  )
+                  .map((OCTs) => (
+                    <button
+                      key={"MODAL_btn" + OCTs}
+                      className="btn btn-color-design1 m-1 opac"
+                      onClick={() => {
+                        if (!ActiveCakeTags.includes(OCTs)) {
+                          setActiveCakeTags((currentTag) => [
+                            ...currentTag,
+                            OCTs,
+                          ]);
+                        }
+                      }}
+                    >
+                      {OCTs}
+                    </button>
+                  ))}
+            </div>
+            <div className="modal-footer">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                data-bs-dismiss="modal"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
       <div
         className="modal fade"
         id="NoreesCakeSeeMoreModal"
@@ -256,7 +333,7 @@ const Cake = ({
               </div>
               <div className="tags_cake_nav ">
                 <ActiveTagsCakeBtn
-                  setBackupCakes={setBackupCakes}
+                  setCakes={setCakes}
                   BackupCakes={BackupCakes}
                   Tags={ActiveCakeTags}
                   filterCakesTags={filterCakesTags}
@@ -267,16 +344,16 @@ const Cake = ({
           </div>
           <div
             className="cake_content_wrapper position-relative p-4 mt-4"
-            style={{ display: BackupCakes.length === 0 ? "block" : "grid" }}
+            style={{ display: Cakes.length === 0 ? "block" : "grid" }}
           >
-            {BackupCakes.length ? (
+            {Cakes.length ? (
               <div className="cakes_num position-absolute">
-                <span>{BackupCakes.length}</span> Cakes are shown
+                <span>{Cakes.length}</span> Cakes are shown
               </div>
             ) : null}
             <h2
               style={{
-                display: BackupCakes.length === 0 ? "flex" : "none",
+                display: Cakes.length === 0 ? "flex" : "none",
                 justifyContent: "center",
                 textAlign: "center",
                 color: "var(--color-main-hover)",
@@ -300,7 +377,12 @@ const Cake = ({
             </h2>
             <CakeTiles
               ModalSeeMoreCake={ModalSeeMoreCake}
-              Cakes={BackupCakes}
+              setCakes={setCakes}
+              setBackupCakes={setBackupCakes}
+              Cakes={Cakes}
+              FixedCakes={FixedCakes}
+              setCakesLikeResponse={setCakesLikeResponse}
+              BackupCakes={BackupCakes}
             />
           </div>
         </div>

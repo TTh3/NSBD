@@ -1,7 +1,7 @@
 // Module Exports
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { useStateWithCallbackLazy } from "use-state-with-callback";
-import { useEffect, useState } from "react";
+import { useState, useLayoutEffect } from "react";
 // Components
 import AbsoluteContent from "./components/AbsoluteContent";
 import Header from "./components/Header";
@@ -16,7 +16,7 @@ import About from "./components/About";
 import Contact from "./components/Contact";
 import Admin from "./components/Admin/Admin";
 // FetchAPI
-import fetchCakes from "./components/FetchCakes/fetchCakes";
+import fetchCakes from "./lib/fetchCakes";
 // Style Sheets
 import "./App.css";
 
@@ -38,7 +38,7 @@ const App = () => {
     setAreCakesLoading("No Cakes to Display...");
     setdisplayNavNFooter("flex");
   };
-  useEffect(() => {
+  useLayoutEffect(() => {
     getCakes();
     // eslint-disable-next-line
   }, []);
@@ -53,8 +53,8 @@ const App = () => {
           exact
           element={
             <>
-              <MainHeaderContent Cakes={RCakes} />
-              <Main Cakes={RCakes} />
+              <MainHeaderContent FixedCakes={FixedCakes} />
+              <Main FixedCakes={FixedCakes} />
               <BakeryGoogleMaps />
             </>
           }
@@ -65,7 +65,9 @@ const App = () => {
           element={
             <>
               <Cakes
+                FixedCakes={FixedCakes}
                 Cakes={RCakes}
+                setCakes={setRCakes}
                 BackupCakes={BackupCakes}
                 setBackupCakes={setBackupCakes}
                 AreCakesLoading={AreCakesLoading}

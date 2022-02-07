@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 import { Img } from "react-image";
-const MainHeaderContent = ({ Cakes }) => {
+const MainHeaderContent = ({ FixedCakes }) => {
   const CarouselCakes = JSON.parse(
-    JSON.stringify(Cakes.filter((cake) => cake.Tags.includes("Carousel")))
+    JSON.stringify(FixedCakes.filter((cake) => cake.Tags.includes("Carousel")))
   );
   return (
     <div className="MainHeaderContent py-4 px-5 container-fluid">

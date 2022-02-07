@@ -1,10 +1,12 @@
 import { useEffect, useState, useRef } from "react";
 // import { useLocation } from "react-router";
+import axios from "axios";
 import { Img } from "react-image";
 import { useStateWithCallbackLazy } from "use-state-with-callback";
 import CakeTilesAdmin from "./CakeTilesAdmin";
-import EditfetchCakes from "../FetchCakes/EditfetchCakes";
+import CakeEditJSONApi from "../../lib/CakeEditJSONApi";
 import Compress from "compress.js";
+import fetchCakes from "../../lib/fetchCakes";
 const Admin = ({
   Cakes,
   setdisplayNavNFooter,
@@ -15,6 +17,7 @@ const Admin = ({
   setFixedCakes,
   getCakes,
 }) => {
+  var adminHandleTimeOuts;
   const compress = new Compress();
   // const location = useLocation();
   const [AddedCakeTiles, setAddedCakeTiles] = useStateWithCallbackLazy([]);
@@ -24,8 +27,9 @@ const Admin = ({
     useStateWithCallbackLazy([]);
   const [AdminCCResponse, setAdminCCResponse] = useState([
     "none",
+    "flex",
     "Cakes Updating...",
-    "block",
+    "light-success",
   ]);
 
   const [ChangeAdminSearchCTInput, setChangeAdminSearchCTInput] = useState("");
@@ -41,7 +45,6 @@ const Admin = ({
       `If you ever need to restart, feel free to click the "Refresh" button located in the first tile.`,
       `At each 'Price' inputs, it is recommended to add "PH Pesos" at the end of the number.`,
       `At each 'Tags' inputs, to add multiple tags, separate each tag with a comma. The 'Carousel' tag displays the cake Image in the Header Image Carousel. The 'Popular' tag displays the cake Image in the "Special Cakes" section.`,
-      `Do not forget to click "Save Changes" after you finished.`,
     ],
     [
       "To Edit A Cake",
@@ -78,22 +81,42 @@ const Admin = ({
     compress
       .compress(files, {
         size: 4,
-        quality: 0.75,
         maxWidth: 1200,
         maxHeight: 1200,
         resize: true,
       })
-      .then((data) => {
+      .then(async (data) => {
         let dataFirst = data[0];
-        setAdminCakes(() => {
-          let ClonedCakes = JSON.parse(JSON.stringify(AdminCakes));
+        let DynamicImgBBForm = new FormData();
+        DynamicImgBBForm.append("image", dataFirst.data);
+        axios
+          .post(
+            "https://api.imgbb.com/1/upload?expiration=0&key=6e7624c08f85bee160b7f0f367eb925e",
+            DynamicImgBBForm
+          )
+          .then((response) => {
+            console.log("Image Post is a success!");
+            let ImagePOSTurl = response.data.data.image.url;
+            let ClonedCakes = JSON.parse(JSON.stringify(AdminCakes));
 
-          ClonedCakes[CakesIndex][key] =
-            e.target.value === cake[key]
-              ? cake[key]
-              : dataFirst.prefix + dataFirst.data;
-          return ClonedCakes;
-        });
+            ClonedCakes[CakesIndex][key] =
+              e.target.value === cake[key] ? cake[key] : ImagePOSTurl;
+
+            adminHandleTimeOuts && clearTimeout(adminHandleTimeOuts);
+
+            CakeEditJSONApi(
+              "PUT",
+              ClonedCakes[CakesIndex],
+              setAdminCCResponse,
+              "Success! Updated"
+            );
+            setAdminCakes(() => ClonedCakes);
+          })
+          .catch((error) => {
+            console.log("error", error);
+            alert("Something's wrong");
+            window.location.reload();
+          });
       });
   };
   const encodeImageFileAsURL_AddedCakeTiles = (e, key, ACKT, i) => {
@@ -101,35 +124,58 @@ const Admin = ({
     compress
       .compress(files, {
         size: 4,
-        quality: 0.75,
         maxWidth: 1200,
         maxHeight: 1200,
         resize: true,
       })
       .then((data) => {
         let dataFirst = data[0];
-        let ClonedCakes = JSON.parse(JSON.stringify(AdminCakes));
+        let DynamicImgBBForm = new FormData();
+        DynamicImgBBForm.append("image", dataFirst.data);
+        axios
+          .post(
+            "https://api.imgbb.com/1/upload?expiration=0&key=6e7624c08f85bee160b7f0f367eb925e",
+            DynamicImgBBForm
+          )
+          .then((response) => {
+            console.log("Image Post is a success!");
+            let ImagePOSTurl = response.data.data.image.url;
+            let ClonedCakes = JSON.parse(JSON.stringify(AdminCakes));
 
-        ClonedCakes[AdminCakes.length - i - 1][key] =
-          e.target.value === "" ? ACKT[key] : dataFirst.prefix + dataFirst.data;
-        setAdminCakes(
-          () => {
-            return ClonedCakes;
-          },
-          () => {
-            setEditableAddedCakeTiles(() => {
-              let ClonedEACT = JSON.parse(
-                JSON.stringify(EditableAddedCakeTiles)
-              );
-              ClonedEACT[i][key] =
-                e.target.value === ""
-                  ? ACKT[key]
-                  : dataFirst.prefix + dataFirst.data;
-              setBackupEditableAddedCakeTiles(ClonedEACT);
-              return ClonedEACT;
-            });
-          }
-        );
+            ClonedCakes[AdminCakes.length - i - 1][key] =
+              e.target.value === "" ? ACKT[key] : ImagePOSTurl;
+
+            adminHandleTimeOuts && clearTimeout(adminHandleTimeOuts);
+            CakeEditJSONApi(
+              "PUT",
+              ClonedCakes[AdminCakes.length - i - 1],
+              setAdminCCResponse,
+              "Success! Updated"
+            );
+            setAdminCakes(
+              () => {
+                return ClonedCakes;
+              },
+              () => {
+                setEditableAddedCakeTiles(() => {
+                  let ClonedEACT = JSON.parse(
+                    JSON.stringify(EditableAddedCakeTiles)
+                  );
+                  ClonedEACT[i][key] =
+                    e.target.value === ""
+                      ? ACKT[key]
+                      : dataFirst.prefix + dataFirst.data;
+                  setBackupEditableAddedCakeTiles(ClonedEACT);
+                  return ClonedEACT;
+                });
+              }
+            );
+          })
+          .catch((error) => {
+            console.log("error", error);
+            alert("Something's wrong");
+            window.location.reload();
+          });
       });
   };
   const AdminFilterCakeTiles = async (AdminSearchCTInput) => {
@@ -188,6 +234,18 @@ const Admin = ({
   return (
     <>
       <div
+        className={`d-${AdminCCResponse[0]} align-items-center gap-2 position-fixed btn btn-${AdminCCResponse[3]} opac`}
+        style={{ bottom: "10px", right: "10px" }}
+      >
+        <div
+          className={`spinner-border spinner-border-sm text-light d-${AdminCCResponse[1]}`}
+          role="status"
+        >
+          <span className="visually-hidden">Updating...</span>
+        </div>
+        <span>{AdminCCResponse[2]}</span>
+      </div>
+      <div
         className="modal fade"
         id="AdminGuideModal"
         tabIndex="-1"
@@ -237,28 +295,7 @@ const Admin = ({
           </div>
         </div>
       </div>
-      <div
-        className={`Admin_Content_Change_Response d-${AdminCCResponse[0]} position-absolute top-50 start-50 translate-middle text-center px-5 py-4 rounded shadow`}
-      >
-        <img src="./img/logo_noree.jpg" alt="NoreesLogo" />
-        <p>
-          <span>{AdminCCResponse[1]}</span>{" "}
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            fill="currentColor"
-            className={`bi bi-arrow-clockwise d-${AdminCCResponse[2]} mx-auto`}
-            viewBox="0 0 16 16"
-          >
-            <path
-              fillRule="evenodd"
-              d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"
-            />
-            <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z" />
-          </svg>
-        </p>
-      </div>
+
       <div className="Admin-nav d-flex p-3 border-bottom">
         <div className="left-admin-nav d-flex align-items-center m-0 p-0">
           <p className="mb-0 d-flex">NSDB Admin</p>
@@ -284,12 +321,15 @@ const Admin = ({
           <a href="." className="btn btn-color-design1 opac">
             Go to Home
           </a>
-          <button
+          {/* <button
             className="btn btn-light-success opac"
-            onClick={() => EditfetchCakes(AdminCakes, setAdminCCResponse)}
+            onClick={() => {
+              alert(JSON.stringify(AdminCakes));
+              EditfetchCakes(AdminCakes, setAdminCCResponse);
+            }}
           >
             Save Changes
-          </button>
+          </button> */}
         </div>
       </div>
       <div className="Admin_cakes_count p-3">{AdminCountResponse}</div>
@@ -314,7 +354,14 @@ const Admin = ({
                   Description: `Description Value ${CakeTileId}`,
                   Price: `N/A`,
                   Tags: `Popular`,
+                  Like: 0,
                 };
+                CakeEditJSONApi(
+                  "POST",
+                  CakeTile,
+                  setAdminCCResponse,
+                  "Success! Updated"
+                );
                 setAddedCakeTiles([], () =>
                   setAddedCakeTiles([CakeTile, ...EditableAddedCakeTiles], () =>
                     setAddedCakeTiles(
@@ -344,9 +391,10 @@ const Admin = ({
             onClick={() => {
               setRCakes([]);
               setAdminCakes([]);
-              setTimeout(() => {
-                setRCakes(FixedCakes);
-                setAdminCakes(FixedCakes);
+              setTimeout(async () => {
+                const RefreshedCakes = await fetchCakes();
+                setRCakes(RefreshedCakes);
+                setAdminCakes(RefreshedCakes);
               }, 1);
               setAddedCakeTiles([]);
               setEditableAddedCakeTiles([]);
@@ -458,6 +506,16 @@ const Admin = ({
                                     e.target.value === ""
                                       ? ACKT[key]
                                       : e.target.value;
+                                  adminHandleTimeOuts &&
+                                    clearTimeout(adminHandleTimeOuts);
+                                  adminHandleTimeOuts = setTimeout(() => {
+                                    CakeEditJSONApi(
+                                      "PUT",
+                                      ClonedCakes[AdminCakes.length - i - 1],
+                                      setAdminCCResponse,
+                                      "Success! Updated"
+                                    );
+                                  }, 1000);
                                   setAdminCakes(
                                     () => {
                                       return ClonedCakes;
@@ -497,6 +555,16 @@ const Admin = ({
                                   e.target.value === ""
                                     ? ACKT[key]
                                     : e.target.value;
+                                adminHandleTimeOuts &&
+                                  clearTimeout(adminHandleTimeOuts);
+                                adminHandleTimeOuts = setTimeout(() => {
+                                  CakeEditJSONApi(
+                                    "PUT",
+                                    ClonedCakes[AdminCakes.length - i - 1],
+                                    setAdminCCResponse,
+                                    "Success! Updated"
+                                  );
+                                }, 1000);
                                 setAdminCakes(
                                   () => {
                                     return ClonedCakes;
@@ -536,6 +604,12 @@ const Admin = ({
                   <button
                     className="btn btn-color-design1 opac"
                     onClick={() => {
+                      CakeEditJSONApi(
+                        "DELETE",
+                        ACKT,
+                        setAdminCCResponse,
+                        "Success! Updated"
+                      );
                       setAddedCakeTiles([], () =>
                         setAddedCakeTiles(() => {
                           return AddedCakeTiles.filter(
@@ -567,6 +641,9 @@ const Admin = ({
           setRCakes={setRCakes}
           AdminCakes={AdminCakes}
           setAdminCakes={setAdminCakes}
+          CakeEditJSONApi={CakeEditJSONApi}
+          adminHandleTimeOuts={adminHandleTimeOuts}
+          setAdminCCResponse={setAdminCCResponse}
           encodeImageFileAsURL_CakeTilesAdmin={
             encodeImageFileAsURL_CakeTilesAdmin
           }

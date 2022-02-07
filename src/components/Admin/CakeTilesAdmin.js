@@ -1,11 +1,15 @@
 import { useRef, useEffect, useState } from "react";
 import { Img } from "react-image";
 // import useContainerDimensions from "../Small_Components/WidthNHeightofCurrentComponent";
+
 const CakeTilesAdmin = ({
+  adminHandleTimeOuts,
   Cakes,
   AdminCakes,
   setAdminCakes,
   setRCakes,
+  CakeEditJSONApi,
+  setAdminCCResponse,
   encodeImageFileAsURL_CakeTilesAdmin,
 }) => {
   const [width, setWidth] = useState(0);
@@ -82,15 +86,28 @@ const CakeTilesAdmin = ({
                       className="form-control"
                       placeholder={cake[key]}
                       onChange={(e) => {
-                        setAdminCakes(() => {
-                          let ClonedCakes = JSON.parse(
-                            JSON.stringify(AdminCakes)
-                          );
+                        let ClonedCakes = JSON.parse(
+                          JSON.stringify(AdminCakes)
+                        );
 
-                          ClonedCakes[CakesIndex][key] =
-                            e.target.value === cake[key]
-                              ? cake[key]
-                              : e.target.value;
+                        ClonedCakes[CakesIndex][key] =
+                          e.target.value === cake[key]
+                            ? cake[key]
+                            : e.target.value;
+
+                        adminHandleTimeOuts &&
+                          clearTimeout(adminHandleTimeOuts);
+                        adminHandleTimeOuts = setTimeout(
+                          () =>
+                            CakeEditJSONApi(
+                              "PUT",
+                              ClonedCakes[CakesIndex],
+                              setAdminCCResponse,
+                              "Success! Updated"
+                            ),
+                          1000
+                        );
+                        setAdminCakes(() => {
                           return ClonedCakes;
                         });
                       }}
@@ -103,17 +120,21 @@ const CakeTilesAdmin = ({
                     className="form-control"
                     placeholder={cake[key]}
                     onChange={(e) => {
-                      setAdminCakes(() => {
-                        let ClonedCakes = JSON.parse(
-                          JSON.stringify(AdminCakes)
-                        );
+                      let ClonedCakes = JSON.parse(JSON.stringify(AdminCakes));
 
-                        ClonedCakes[CakesIndex][key] =
-                          e.target.value === cake[key]
-                            ? cake[key]
-                            : e.target.value;
-                        return ClonedCakes;
-                      });
+                      ClonedCakes[CakesIndex][key] =
+                        e.target.value === "" ? cake[key] : e.target.value;
+
+                      adminHandleTimeOuts && clearTimeout(adminHandleTimeOuts);
+                      adminHandleTimeOuts = setTimeout(() => {
+                        CakeEditJSONApi(
+                          "PUT",
+                          ClonedCakes[CakesIndex],
+                          setAdminCCResponse,
+                          "Success! Updated"
+                        );
+                      }, 1000);
+                      setAdminCakes(() => ClonedCakes);
                     }}
                   />
                 )}
@@ -124,13 +145,23 @@ const CakeTilesAdmin = ({
       <div className="cake_content_admin_btn d-flex">
         <button
           className="btn btn-light-success opac me-1"
-          onClick={() => setRCakes(AdminCakes)}
+          onClick={() =>
+            setRCakes(() => {
+              return AdminCakes.filter((AC) => AC.id < Cakes.length);
+            })
+          }
         >
           Preview
         </button>
         <button
           className="btn btn-color-design1 opac"
           onClick={() => {
+            CakeEditJSONApi(
+              "DELETE",
+              cake,
+              setAdminCCResponse,
+              "Success! Updated"
+            );
             setAdminCakes(() => {
               return AdminCakes.filter((AC) => AC.id !== cake.id);
             });
