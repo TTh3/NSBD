@@ -18,7 +18,7 @@ const our_cmty_rps = () => {
           <img src="./img/icons/like.png" alt="Like PNG" />
         </div>
         <div className="col-md OCR_content__services">
-          <h2>3.4K</h2>
+          <h2>3.8K</h2>
           <p>people follow us</p>
           <img src="./img/icons/followers.png" alt="Followers PNG" />
         </div>

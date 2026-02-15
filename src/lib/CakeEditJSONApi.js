@@ -13,13 +13,13 @@ const CakeEditJSONApi = async (
     return null;
   }
   return await fetch(
-    `${process.env.REACT_APP_JSON_LINK_PUBLIC_KEY}${
-      ["PUT", "DELETE"].includes(Method) ? `/${FetchApiBody["id"]}` : ""
-    }`,
+    `https://api.jsonbin.io/v3/b/${process.env.REACT_APP_CAKES_BIN_ID}`,
     {
       method: Method,
       headers: {
         "Content-Type": "application/json",
+        "X-Master-Key":
+          "$2a$10$jNtgKWEqFsk8F.nyMllFdeKYpt6pE0xv5653.ySygQXe7WQ4ZiFpK",
       },
       body: JSON.stringify(FetchApiBody),
     }

@@ -5,8 +5,7 @@ const Footer = ({ Fdisplay }) => {
       <div className="footer_content d-flex vstack p-5">
         <div className="FC_top row pb-4">
           <div className="col-md FC_title pb-2">
-            Noree<span>'</span>s <span>Sweet Dough</span> and{" "}
-            <span>Batter</span>
+            Noree's Sweet Dough and Batter
           </div>
           <div className="col-md FC_description text-end">
             We sell varieties of cake and breads considering our clients'
@@ -36,7 +35,7 @@ const Footer = ({ Fdisplay }) => {
           </div>
         </div>
         <div className="FC_bottom text-center">
-          © 2021 Noree's Sweet Dough and Batter
+          © 2026 Noree's Sweet Dough and Batter
         </div>
       </div>
     </footer>

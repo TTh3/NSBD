@@ -1,6 +1,5 @@
 // Module Exports
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import { useStateWithCallbackLazy } from "use-state-with-callback";
 import { useState, useLayoutEffect } from "react";
 // Components
 import AbsoluteContent from "./components/AbsoluteContent";
@@ -24,7 +23,7 @@ const App = () => {
   const [FixedCakes, setFixedCakes] = useState([]);
   const [RCakes, setRCakes] = useState([]);
 
-  const [AdminCakes, setAdminCakes] = useStateWithCallbackLazy([]);
+  const [AdminCakes, setAdminCakes] = useState([]);
   const [BackupCakes, setBackupCakes] = useState([]);
   const [AreCakesLoading, setAreCakesLoading] = useState("Loading Cakes...");
   const [displayNavNFooter, setdisplayNavNFooter] = useState("flex");

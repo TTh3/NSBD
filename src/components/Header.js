@@ -4,9 +4,6 @@ const Header = ({ Hdisplay }) => {
   return (
     <>
       <div className={`d-${Hdisplay} vstack`}>
-        <div className="social-media-nav container-fluid btn-color-design1 p-2 d-flex justify-content-center text-center">
-          <span>Welcome To <span>Norees' Sweet Dough And Batter</span> Website!</span>
-        </div>
         <nav className="navbar navbar-light py-3 px-4 mb-2 border-bottom">
           <div className="container-fluid">
             <Link to="/" className="navbar-brand align-items-center d-flex">
