@@ -6,7 +6,7 @@ const SpecialCakes = ({ FixedCakes }) => {
   // Grab records from FixedCakes name it FixedCakes. Make sure its updated latest
   const [popularFixedCakes, setPopularFixedCakes] = useState([]);
   useEffect(() => {
-    if (FixedCakes.length != 0) {
+    if (FixedCakes.length !== 0) {
       setPopularFixedCakes(
         FixedCakes.filter((cake) => cake.Tags.includes("Popular")).sort(
           (a, b) => {

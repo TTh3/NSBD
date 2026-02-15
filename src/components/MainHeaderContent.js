@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 const MainHeaderContent = ({ FixedCakes }) => {
   const [carouselFixedCakes, setCarouselFixedCakes] = useState([]);
   useEffect(() => {
-    if (FixedCakes.length != 0) {
+    if (FixedCakes.length !== 0) {
       setCarouselFixedCakes(
         FixedCakes.filter((cake) => cake.Tags.includes("Carousel")).sort(
           (a, b) => {

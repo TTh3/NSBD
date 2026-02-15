@@ -211,7 +211,7 @@ const Admin = ({
 
   useEffect(() => {
     setdisplayNavNFooter("none");
-  }, []);
+  }, [setdisplayNavNFooter]);
 
   useEffect(() => {
     Cakes.length
