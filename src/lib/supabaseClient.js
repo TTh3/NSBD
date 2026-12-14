@@ -1,7 +1,7 @@
 const SUPABASE_URL = process.env.REACT_APP_SUPABASE_URL;
 const SUPABASE_KEY = process.env.REACT_APP_SUPABASE_KEY;
 const SESSION_STORAGE_KEY =
-  process.env.REACT_APP_SESSION_STORAGE_KEY || "nsbd_supabase_session";
+  process.env.REACT_APP_SESSION_STORAGE_KEY || "sb_admin_session";
 
 const assertSupabaseConfig = () => {
   if (!SUPABASE_URL || !SUPABASE_KEY) {
