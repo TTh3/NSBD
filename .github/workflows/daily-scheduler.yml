@@ -1,0 +1,23 @@
+name: Daily Supabase Keep-Alive
+
+on:
+  schedule:
+    # Runs once a day at 00:00 UTC to keep the Supabase project active
+    - cron: '0 0 * * *'
+  workflow_dispatch: # Allows manual triggering from the GitHub Actions UI
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ping Supabase database
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: |
+          response=$(curl -fsS \
+            -H "apikey: ${SUPABASE_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_KEY}" \
+            "${SUPABASE_URL}/rest/v1/cakes_content?select=id&limit=1")
+          echo "Supabase keep-alive succeeded: ${response}"

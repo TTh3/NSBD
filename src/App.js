@@ -1,6 +1,12 @@
 // Module Exports
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import { useState, useLayoutEffect } from "react";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+} from "react-router-dom";
+import { useState, useEffect, lazy, Suspense } from "react";
 // Components
 import AbsoluteContent from "./components/AbsoluteContent";
 import Header from "./components/Header";
@@ -13,56 +19,88 @@ import ScrollToTop from "./components/Small_Components/ScrollToTop";
 import Cakes from "./components/Cakes";
 import About from "./components/About";
 import Contact from "./components/Contact";
-import Admin from "./components/Admin/Admin";
 // FetchAPI
 import fetchCakes from "./lib/fetchCakes";
 // Style Sheets
 import "./App.css";
 
+// Code-split admin routes so storefront visitors never download admin bundles
+const Admin = lazy(() => import("./components/Admin/Admin"));
+const Login = lazy(() => import("./components/Admin/Login"));
+
+const RouteFallback = () => (
+  <div
+    style={{
+      display: "flex",
+      minHeight: "60vh",
+      alignItems: "center",
+      justifyContent: "center",
+    }}
+  >
+    <div className="spinner-border text-secondary" role="status">
+      <span className="visually-hidden">Loading...</span>
+    </div>
+  </div>
+);
+
+const HeaderFooterManager = ({ setdisplayNavNFooter }) => {
+  const location = useLocation();
+
+  useEffect(() => {
+    const isHidden =
+      location.pathname === "/login" ||
+      location.pathname === "/admin" ||
+      location.pathname === "/NSDB-admin-grulla";
+
+    setdisplayNavNFooter(isHidden ? "none" : "flex");
+  }, [location.pathname, setdisplayNavNFooter]);
+
+  return null;
+};
+
 const App = () => {
   const [FixedCakes, setFixedCakes] = useState([]);
   const [RCakes, setRCakes] = useState([]);
-
   const [AdminCakes, setAdminCakes] = useState([]);
   const [BackupCakes, setBackupCakes] = useState([]);
   const [AreCakesLoading, setAreCakesLoading] = useState("Loading Cakes...");
   const [displayNavNFooter, setdisplayNavNFooter] = useState("flex");
+
   const getCakes = async () => {
     const CakesFromServer = await fetchCakes();
-    setBackupCakes(CakesFromServer);
-    setRCakes(CakesFromServer);
-
-    setAdminCakes(CakesFromServer);
-    setFixedCakes(CakesFromServer);
+    setBackupCakes(CakesFromServer || []);
+    setRCakes(CakesFromServer || []);
+    setAdminCakes(CakesFromServer || []);
+    setFixedCakes(CakesFromServer || []);
     setAreCakesLoading("No Cakes to Display...");
-    setdisplayNavNFooter("flex");
   };
-  useLayoutEffect(() => {
+
+  useEffect(() => {
     getCakes();
     // eslint-disable-next-line
   }, []);
+
   return (
     <Router>
+      <HeaderFooterManager setdisplayNavNFooter={setdisplayNavNFooter} />
       <ScrollToTop />
       <AbsoluteContent />
       <Header Hdisplay={displayNavNFooter} />
-      <Routes>
-        <Route
-          path="/"
-          exact
-          element={
-            <>
-              <MainHeaderContent FixedCakes={FixedCakes} />
-              <Main FixedCakes={FixedCakes} />
-              <BakeryGoogleMaps />
-            </>
-          }
-        />
-        <Route
-          path="/Cakes"
-          exact
-          element={
-            <>
+      <Suspense fallback={<RouteFallback />}>
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <>
+                <MainHeaderContent FixedCakes={FixedCakes} />
+                <Main FixedCakes={FixedCakes} />
+                <BakeryGoogleMaps />
+              </>
+            }
+          />
+          <Route
+            path="/Cakes"
+            element={
               <Cakes
                 FixedCakes={FixedCakes}
                 Cakes={RCakes}
@@ -71,45 +109,43 @@ const App = () => {
                 setBackupCakes={setBackupCakes}
                 AreCakesLoading={AreCakesLoading}
               />
-            </>
-          }
-        />
-        <Route
-          path="/About"
-          exact
-          element={
-            <>
-              <About />
-            </>
-          }
-        />
-        <Route
-          path="/Contact"
-          exact
-          element={
-            <>
-              <Contact />
-              <BakeryGoogleMaps />
-            </>
-          }
-        />
-        <Route
-          path="/NSDB-admin-grulla"
-          exact
-          element={
-            <Admin
-              Cakes={RCakes}
-              setRCakes={setRCakes}
-              setdisplayNavNFooter={setdisplayNavNFooter}
-              AdminCakes={AdminCakes}
-              setAdminCakes={setAdminCakes}
-              FixedCakes={FixedCakes}
-              setFixedCakes={setFixedCakes}
-              getCakes={getCakes}
-            />
-          }
-        />
-      </Routes>
+            }
+          />
+          <Route path="/About" element={<About />} />
+          <Route
+            path="/Contact"
+            element={
+              <>
+                <Contact />
+                <BakeryGoogleMaps />
+              </>
+            }
+          />
+          <Route
+            path="/login"
+            element={<Login setdisplayNavNFooter={setdisplayNavNFooter} />}
+          />
+          <Route
+            path="/admin"
+            element={<Navigate to="/NSDB-admin-grulla" replace />}
+          />
+          <Route
+            path="/NSDB-admin-grulla"
+            element={
+              <Admin
+                Cakes={RCakes}
+                setRCakes={setRCakes}
+                setdisplayNavNFooter={setdisplayNavNFooter}
+                AdminCakes={AdminCakes}
+                setAdminCakes={setAdminCakes}
+                FixedCakes={FixedCakes}
+                setFixedCakes={setFixedCakes}
+                getCakes={getCakes}
+              />
+            }
+          />
+        </Routes>
+      </Suspense>
       <Footer Fdisplay={displayNavNFooter} />
     </Router>
   );

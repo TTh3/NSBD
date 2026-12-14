@@ -1,5 +1,9 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+
 const AbsoluteContent = () => {
+  const location = useLocation();
+  const isHomePage = location.pathname === "/";
+
   return (
     <>
       <div
@@ -17,7 +21,7 @@ const AbsoluteContent = () => {
                   Cakes
                 </Link>
                 <Link
-                  className="btn btn-color-design1 hover my-1 mx-1 "
+                  className="btn btn-color-design1 hover my-1 mx-1"
                   to="/About"
                 >
                   About
@@ -28,10 +32,18 @@ const AbsoluteContent = () => {
                 >
                   Contact
                 </Link>
+                {!isHomePage && (
+                  <Link
+                    className="btn btn-color-design1 hover my-1 mx-1"
+                    to="/login"
+                  >
+                    Admin
+                  </Link>
+                )}
               </div>
               <button
                 type="button"
-                className="btn-close "
+                className="btn-close"
                 data-bs-dismiss="modal"
               ></button>
             </div>

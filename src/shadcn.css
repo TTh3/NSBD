@@ -1,0 +1,367 @@
+/* Shadcn UI Modern Theme & Component Styles */
+:root {
+  --shadcn-background: #ffffff;
+  --shadcn-foreground: #09090b;
+  --shadcn-card: #ffffff;
+  --shadcn-card-foreground: #09090b;
+  --shadcn-popover: #ffffff;
+  --shadcn-popover-foreground: #09090b;
+  --shadcn-primary: #18181b;
+  --shadcn-primary-foreground: #fafafa;
+  --shadcn-secondary: #f4f4f5;
+  --shadcn-secondary-foreground: #18181b;
+  --shadcn-muted: #f4f4f5;
+  --shadcn-muted-foreground: #71717a;
+  --shadcn-accent: #f4f4f5;
+  --shadcn-accent-foreground: #18181b;
+  --shadcn-destructive: #ef4444;
+  --shadcn-destructive-foreground: #fafafa;
+  --shadcn-border: #e4e4e7;
+  --shadcn-input: #e4e4e7;
+  --shadcn-ring: #18181b;
+  --shadcn-radius: 0.625rem;
+  --shadcn-success: #10b981;
+}
+
+/* Base resets & utilities */
+.shadcn-container {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--shadcn-foreground);
+}
+
+/* Card */
+.shadcn-card {
+  background-color: var(--shadcn-card);
+  color: var(--shadcn-card-foreground);
+  border: 1px solid var(--shadcn-border);
+  border-radius: var(--shadcn-radius);
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+}
+
+.shadcn-card:hover {
+  border-color: #d4d4d8;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+}
+
+.shadcn-card-header {
+  padding: 1.5rem 1.5rem 0.75rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.shadcn-card-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  color: var(--shadcn-foreground);
+  margin: 0;
+}
+
+.shadcn-card-description {
+  font-size: 0.875rem;
+  color: var(--shadcn-muted-foreground);
+  margin: 0;
+}
+
+.shadcn-card-content {
+  padding: 1.25rem 1.5rem;
+}
+
+.shadcn-card-footer {
+  padding: 0.75rem 1.5rem 1.5rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Form Controls & Inputs */
+.shadcn-form-group {
+  margin-bottom: 1rem;
+}
+
+.shadcn-label {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #52525b;
+  margin-bottom: 0.375rem;
+}
+
+.shadcn-input {
+  display: block;
+  width: 100%;
+  height: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--shadcn-foreground);
+  background-color: var(--shadcn-background);
+  border: 1px solid var(--shadcn-input);
+  border-radius: calc(var(--shadcn-radius) - 2px);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.shadcn-input:focus {
+  border-color: var(--shadcn-ring);
+  box-shadow: 0 0 0 2px rgba(24, 24, 27, 0.12);
+}
+
+.shadcn-input::placeholder {
+  color: #a1a1aa;
+}
+
+.shadcn-textarea {
+  display: block;
+  width: 100%;
+  min-height: 4.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  color: var(--shadcn-foreground);
+  background-color: var(--shadcn-background);
+  border: 1px solid var(--shadcn-input);
+  border-radius: calc(var(--shadcn-radius) - 2px);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  outline: none;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.shadcn-textarea:focus {
+  border-color: var(--shadcn-ring);
+  box-shadow: 0 0 0 2px rgba(24, 24, 27, 0.12);
+}
+
+/* File Input Container */
+.shadcn-file-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.375rem;
+}
+
+.shadcn-file-input {
+  display: block;
+  width: 100%;
+  font-size: 0.8125rem;
+  color: #71717a;
+  padding: 0.35rem 0.5rem;
+  background-color: #fafafa;
+  border: 1px dashed #d4d4d8;
+  border-radius: calc(var(--shadcn-radius) - 2px);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.shadcn-file-input:hover {
+  background-color: #f4f4f5;
+  border-color: #a1a1aa;
+}
+
+/* Buttons */
+.shadcn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.375rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  border-radius: calc(var(--shadcn-radius) - 2px);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  border: 1px solid transparent;
+  outline: none;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+
+.shadcn-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.shadcn-btn-primary {
+  background-color: var(--shadcn-primary);
+  color: var(--shadcn-primary-foreground);
+  border-color: var(--shadcn-primary);
+}
+
+.shadcn-btn-primary:hover {
+  background-color: #27272a;
+  border-color: #27272a;
+  color: #ffffff;
+}
+
+.shadcn-btn-secondary {
+  background-color: var(--shadcn-secondary);
+  color: var(--shadcn-secondary-foreground);
+  border-color: var(--shadcn-border);
+}
+
+.shadcn-btn-secondary:hover {
+  background-color: #e4e4e7;
+  color: #09090b;
+}
+
+.shadcn-btn-outline {
+  background-color: #ffffff;
+  color: #18181b;
+  border-color: var(--shadcn-border);
+}
+
+.shadcn-btn-outline:hover {
+  background-color: #f4f4f5;
+  border-color: #d4d4d8;
+}
+
+.shadcn-btn-destructive {
+  background-color: #fff1f2;
+  color: #e11d48;
+  border-color: #fecdd3;
+}
+
+.shadcn-btn-destructive:hover {
+  background-color: #ffe4e6;
+  color: #be123c;
+  border-color: #fda4af;
+}
+
+.shadcn-btn-success {
+  background-color: #ecfdf5;
+  color: #059669;
+  border-color: #a7f3d0;
+}
+
+.shadcn-btn-success:hover {
+  background-color: #d1fae5;
+  color: #047857;
+}
+
+.shadcn-btn-sm {
+  height: 2rem;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.8125rem;
+}
+
+/* Badges */
+.shadcn-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+}
+
+.shadcn-badge-new {
+  background-color: #fdf2f8;
+  color: #db2777;
+  border-color: #fbcfe8;
+}
+
+.shadcn-badge-unsaved {
+  background-color: #fefce8;
+  color: #ca8a04;
+  border-color: #fef08a;
+}
+
+.shadcn-badge-saved {
+  background-color: #ecfdf5;
+  color: #059669;
+  border-color: #a7f3d0;
+}
+
+/* Alerts */
+.shadcn-alert-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: calc(var(--shadcn-radius) - 2px);
+  color: #991b1b;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.shadcn-alert-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  background-color: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: calc(var(--shadcn-radius) - 2px);
+  color: #065f46;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+/* Admin Grid Layout Enhancements */
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.5rem;
+  padding: 1.5rem;
+}
+
+.admin-header-bar {
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--shadcn-border);
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* Login Page specific styling */
+.shadcn-login-wrapper {
+  min-height: 85vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  background: radial-gradient(circle at 50% 0%, #fdf4f5 0%, #fafafa 100%);
+}
+
+.shadcn-login-card {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  border: 1px solid #e4e4e7;
+  border-radius: 1rem;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
+  overflow: hidden;
+}
+
+
+/* Modern post-interaction validation feedback */
+.shadcn-input:user-invalid,
+.shadcn-textarea:user-invalid {
+  border-color: var(--shadcn-destructive);
+}
+
+.shadcn-input:user-invalid:focus,
+.shadcn-textarea:user-invalid:focus {
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.15);
+}

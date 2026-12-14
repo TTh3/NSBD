@@ -18,7 +18,7 @@ const Header = ({ Hdisplay }) => {
                 Bakery
               </span>
             </Link>
-            <div className="content_nav_noree d-flex">
+            <div className="content_nav_noree d-flex align-items-center">
               <button
                 type="button"
                 className="btn"

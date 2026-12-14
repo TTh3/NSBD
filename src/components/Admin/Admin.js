@@ -1,231 +1,421 @@
-import { useEffect, useState, useRef } from "react";
-// import { useLocation } from "react-router";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import axios from "axios";
-import { Img } from "react-image";
-import { useStateWithCallbackLazy } from "use-state-with-callback";
-import CakeTilesAdmin from "./CakeTilesAdmin";
-import CakeEditJSONApi from "../../lib/CakeEditJSONApi";
 import Compress from "compress.js";
-import fetchCakes from "../../lib/fetchCakes";
+import { Link } from "react-router-dom";
+import {
+  Search,
+  Plus,
+  RefreshCw,
+  Home,
+  LogOut,
+  HelpCircle,
+  ShieldCheck,
+  Cake,
+  Loader2,
+} from "../Icons";
+import CakeTilesAdmin from "./CakeTilesAdmin";
+import Login from "./Login";
+import {
+  supabase,
+  fetchCakesFromSupabase,
+  saveCakeToSupabase,
+  insertCakeToSupabase,
+  deleteCakeFromSupabase,
+  signOutAdmin,
+  getAdminSession,
+} from "../../lib/supabaseClient";
+import "../../shadcn.css";
+
+const compress = new Compress();
+
+const AdminGuideModalBodyContent = [
+  ["Tips", "Use a non-handheld device (e.g. Computer or Laptop) for the best management experience."],
+  [
+    "Editing A Cake",
+    "Click on any input field (Name, Price, Tags, Description, Image Link) and type your edits directly.",
+    "Your edits stay safely in that card while typing so focus is never lost.",
+    "Click the 'Save Changes' button on that specific cake card to commit your edits to the Supabase database.",
+  ],
+  [
+    "Uploading Cake Images",
+    "You can upload an image from your computer using 'Choose File', which automatically compresses and uploads to ImgBB.",
+    "Or you can paste any direct image URL into the Image Link text input.",
+    "Click 'Save Changes' to store the image URL to the database.",
+  ],
+  [
+    "Adding A Cake",
+    "Click the '+ Add Cake' button in the toolbar.",
+    "A new card will appear with default values and will immediately be created in your Supabase database.",
+    "Customize the name, price, tags, and image, then click 'Save Changes'.",
+  ],
+  [
+    "Deleting A Cake",
+    "Click the 'Delete' button on any cake card to permanently remove it from the Supabase database.",
+  ],
+];
+
 const Admin = ({
   Cakes,
   setdisplayNavNFooter,
-  AdminCakes,
+  AdminCakes = [],
   setAdminCakes,
   setRCakes,
   FixedCakes,
   setFixedCakes,
   getCakes,
 }) => {
-  var adminHandleTimeOuts;
-  const compress = new Compress();
-  // const location = useLocation();
-  const [AddedCakeTiles, setAddedCakeTiles] = useStateWithCallbackLazy([]);
-  const [BackupEditableAddedCakeTiles, setBackupEditableAddedCakeTiles] =
-    useState([]);
-  const [EditableAddedCakeTiles, setEditableAddedCakeTiles] =
-    useStateWithCallbackLazy([]);
+  // Auth state
+  const [session, setSession] = useState(null);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+
+  // UI state
   const [AdminCCResponse, setAdminCCResponse] = useState([
     "none",
     "flex",
-    "Cakes Updating...",
+    "Updating Supabase...",
     "light-success",
   ]);
+  const [searchInput, setSearchInput] = useState("");
+  const [activeFilter, setActiveFilter] = useState("");
+  const [newCakeIds, setNewCakeIds] = useState(new Set());
 
-  const [ChangeAdminSearchCTInput, setChangeAdminSearchCTInput] = useState("");
-  const [AdminCountResponse, setAdminCountResponse] =
-    useState("Loading Cakes...");
-  // TODO: Create a yt tutorial for inputing Image Links
-  const AdminGuideModalBodyContent = [
-    ["Tips", "Use a non-handheld device. (e.g Computer or Laptop)"],
-    [
-      "Reminder",
-      `As soon as you type, the value automatically changes.`,
-      `As you can see in each Cake Tile have a second input with a label that says, 'Image Link' and this specific input only accepts image links. There are 2 ways to get this working, first way is to upload the image from your device using the "Choose file" Image uploader. The Second way way is to copy the image's link address which then will be pasted to your desired specific "Image Link" input. `,
-      `If you ever need to restart, feel free to click the "Refresh" button located in the first tile.`,
-      `At each 'Price' inputs, it is recommended to add "PH Pesos" at the end of the number.`,
-      `At each 'Tags' inputs, to add multiple tags, separate each tag with a comma. The 'Carousel' tag displays the cake Image in the Header Image Carousel. The 'Popular' tag displays the cake Image in the "Special Cakes" section.`,
-    ],
-    [
-      "To Edit A Cake",
-      "Using the search bar or just scrolling through, find the cake you want to edit.",
-      `After you found the cake you want to edit, you should see the current value of each inputs. Click on the input you want to edit and type the value you want it to be.`,
-      `After editing, you can then consider clicking the "Preview" button at the tile's bottom section. This will store all the editable inputs' texts only in the frontend state of the tile.`,
-    ],
-    [
-      "To Add A Cake",
-      `Looking at the first tile, click on the "Add +" button.`,
-      `You'll then see a fresh cake tile with this site's logo and some inputs. This is where the editing process begins.`,
-      `Click on the input you'll be editing and as you type, the input's value will automatically be updated.`,
-      `After completing last step, you can then consider clicking the "Preview" button at the tile's bottom section. This will store all the editable inputs' texts only in the frontend state of the tile.`,
-      `We are finished!`,
-    ],
-    [
-      "To Delete A Cake",
-      `Using the search bar or just scrolling through, find the cake you want to delete.`,
-      `After you found the cake you want to delete, click the "Delete [Name of the Cake]" button located at the bottom of the cake tile.`,
-    ],
-  ];
-  const [width, setWidth] = useState(0);
-  const elementRef = useRef(null);
+  // Check auth session on mount & subscribe to changes
   useEffect(() => {
-    console.log("Changed AdminCakes:");
-    console.log(AdminCakes);
-  }, [AdminCakes]);
-  useEffect(() => {
-    if (!elementRef.current) return;
-    setWidth(elementRef.current.getBoundingClientRect().width);
-  }, [AddedCakeTiles]);
-  const encodeImageFileAsURL_CakeTilesAdmin = (e, cake, CakesIndex, key) => {
-    const files = [...e.target.files];
-    compress
-      .compress(files, {
-        size: 4,
-        maxWidth: 1200,
-        maxHeight: 1200,
-        resize: true,
-      })
-      .then(async (data) => {
-        let dataFirst = data[0];
-        let DynamicImgBBForm = new FormData();
-        DynamicImgBBForm.append("image", dataFirst.data);
-        axios
-          .post(
-            "https://api.imgbb.com/1/upload?expiration=0&key=6e7624c08f85bee160b7f0f367eb925e",
-            DynamicImgBBForm,
-          )
-          .then((response) => {
-            console.log("Image Post is a success!");
-            let ImagePOSTurl = response.data.data.image.url;
-            let ClonedCakes = JSON.parse(JSON.stringify(AdminCakes));
+    if (setdisplayNavNFooter) {
+      setdisplayNavNFooter("none");
+    }
 
-            ClonedCakes[CakesIndex][key] =
-              e.target.value === cake[key] ? cake[key] : ImagePOSTurl;
+    getAdminSession().then(({ data }) => {
+      setSession(data?.session || null);
+      setIsCheckingAuth(false);
+    });
 
-            adminHandleTimeOuts && clearTimeout(adminHandleTimeOuts);
-
-            
-            setAdminCakes(() => ClonedCakes);
-          })
-          .catch((error) => {
-            console.log("error", error);
-            alert("Something's wrong");
-            window.location.reload();
-          });
-      });
-  };
-  const encodeImageFileAsURL_AddedCakeTiles = (e, key, ACKT, i) => {
-    const files = [...e.target.files];
-    compress
-      .compress(files, {
-        size: 4,
-        maxWidth: 1200,
-        maxHeight: 1200,
-        resize: true,
-      })
-      .then((data) => {
-        let dataFirst = data[0];
-        let DynamicImgBBForm = new FormData();
-        DynamicImgBBForm.append("image", dataFirst.data);
-        axios
-          .post(
-            "https://api.imgbb.com/1/upload?expiration=0&key=6e7624c08f85bee160b7f0f367eb925e",
-            DynamicImgBBForm,
-          )
-          .then((response) => {
-            console.log("Image Post is a success!");
-            let ImagePOSTurl = response.data.data.image.url;
-            let ClonedCakes = JSON.parse(JSON.stringify(AdminCakes));
-
-            ClonedCakes[AdminCakes.length - i - 1][key] =
-              e.target.value === "" ? ACKT[key] : ImagePOSTurl;
-
-            adminHandleTimeOuts && clearTimeout(adminHandleTimeOuts);
-            
-            setAdminCakes(
-              () => {
-                return ClonedCakes;
-              },
-              () => {
-                setEditableAddedCakeTiles(() => {
-                  let ClonedEACT = JSON.parse(
-                    JSON.stringify(EditableAddedCakeTiles),
-                  );
-                  ClonedEACT[i][key] =
-                    e.target.value === ""
-                      ? ACKT[key]
-                      : dataFirst.prefix + dataFirst.data;
-                  setBackupEditableAddedCakeTiles(ClonedEACT);
-                  return ClonedEACT;
-                });
-              },
-            );
-          })
-          .catch((error) => {
-            console.log("error", error);
-            alert("Something's wrong");
-            window.location.reload();
-          });
-      });
-  };
-  const AdminFilterCakeTiles = async (AdminSearchCTInput) => {
-    AdminSearchCTInput === ""
-      ? setAddedCakeTiles(EditableAddedCakeTiles)
-      : setAddedCakeTiles([]);
-    setRCakes(AdminCakes);
-    setEditableAddedCakeTiles(BackupEditableAddedCakeTiles);
-    // setAddedCakeTiles(BackupEditableAddedCakeTiles);
-
-    setEditableAddedCakeTiles(() =>
-      EditableAddedCakeTiles.filter(
-        (cake) =>
-          cake.Tags.toLowerCase().includes(AdminSearchCTInput.toLowerCase()) ||
-          cake.Name.toLowerCase().includes(AdminSearchCTInput.toLowerCase()) ||
-          cake.Description.toLowerCase().includes(
-            AdminSearchCTInput.toLowerCase(),
-          ),
-      ),
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      (event, newSession) => {
+        setSession(newSession || null);
+      }
     );
 
-    // setAddedCakeTiles(() =>
-    //   AddedCakeTiles.filter(
-    //     (cake) =>
-    //       cake.Tags.toLowerCase().includes(AdminSearchCTInput.toLowerCase()) ||
-    //       cake.Name.toLowerCase().includes(AdminSearchCTInput.toLowerCase()) ||
-    //       cake.Description.toLowerCase().includes(
-    //         AdminSearchCTInput.toLowerCase()
-    //       )
-    //   )
-    // );
-    setRCakes(() => {
-      return AdminCakes.filter(
-        (cake) =>
-          cake.Tags.toLowerCase().includes(AdminSearchCTInput.toLowerCase()) ||
-          cake.Name.toLowerCase().includes(AdminSearchCTInput.toLowerCase()) ||
-          cake.Description.toLowerCase().includes(
-            AdminSearchCTInput.toLowerCase(),
-          ),
-      );
-    });
-  };
-
-  useEffect(() => {
-    setdisplayNavNFooter("none");
+    return () => {
+      authListener?.subscription?.unsubscribe();
+    };
   }, [setdisplayNavNFooter]);
 
-  useEffect(() => {
-    Cakes.length
-      ? setAdminCountResponse(
-          `Showing ${Cakes.length + AddedCakeTiles.length} Cakes`,
-        )
-      : setAdminCountResponse(`No Cakes Shown.`);
-  }, [Cakes, AddedCakeTiles]);
+  // Derived filtered cakes
+  const displayedCakes = useMemo(() => {
+    if (!activeFilter) return AdminCakes;
+    const q = activeFilter.toLowerCase();
+    return AdminCakes.filter(
+      (cake) =>
+        cake.Tags?.toLowerCase().includes(q) ||
+        cake.Name?.toLowerCase().includes(q) ||
+        cake.Description?.toLowerCase().includes(q)
+    );
+  }, [AdminCakes, activeFilter]);
 
+  // Derived count text
+  const adminCountResponse = useMemo(() => {
+    if (!AdminCakes || AdminCakes.length === 0) {
+      return "Loading Cakes from Supabase...";
+    }
+    if (displayedCakes.length === 0) {
+      return "No matching cakes found.";
+    }
+    return `Showing ${displayedCakes.length} of ${AdminCakes.length} Cakes`;
+  }, [AdminCakes, displayedCakes.length]);
+
+  const handleSearch = useCallback((term) => {
+    setActiveFilter(term.trim().toLowerCase());
+  }, []);
+
+  const handleImageUpload = useCallback(
+    async (e, cakeId, key) => {
+      const file = e.target.files?.[0];
+      if (!file) return null;
+
+      setAdminCCResponse([
+        "flex",
+        "flex",
+        "Compressing & uploading image...",
+        "light-success",
+      ]);
+
+      try {
+        const data = await compress.compress([file], {
+          size: 4,
+          maxWidth: 1200,
+          maxHeight: 1200,
+          resize: true,
+        });
+        const dataFirst = data[0];
+        const formData = new FormData();
+        formData.append("image", dataFirst.data);
+
+        const apiKey = process.env.REACT_APP_IMGBB_API_KEY;
+        if (!apiKey) {
+          throw new Error(
+            "Image upload is not configured. Set REACT_APP_IMGBB_API_KEY in your environment."
+          );
+        }
+
+        const response = await axios.post(
+          `https://api.imgbb.com/1/upload?expiration=0&key=${encodeURIComponent(apiKey)}`,
+          formData
+        );
+
+        const imageUrl = response?.data?.data?.image?.url;
+        if (imageUrl) {
+          setAdminCCResponse([
+            "flex",
+            "none",
+            "Image uploaded! Click 'Save Changes' to commit to database.",
+            "light-success",
+          ]);
+          setTimeout(() => {
+            setAdminCCResponse(["none", "none", "", "light-success"]);
+          }, 2500);
+          return imageUrl;
+        }
+      } catch (error) {
+        console.error("Image upload failed:", error);
+        setAdminCCResponse([
+          "flex",
+          "none",
+          "Image upload failed.",
+          "danger",
+        ]);
+        setTimeout(() => {
+          setAdminCCResponse(["none", "none", "", "danger"]);
+        }, 3000);
+      }
+      return null;
+    },
+    []
+  );
+
+  const handleSaveCake = useCallback(
+    async (updatedCake) => {
+      setAdminCCResponse([
+        "flex",
+        "flex",
+        `Saving '${updatedCake.Name}' to Supabase...`,
+        "light-success",
+      ]);
+
+      try {
+        const saved = await saveCakeToSupabase(updatedCake);
+        setAdminCakes((prevCakes) =>
+          prevCakes.map((c) => (c.id === updatedCake.id ? saved : c))
+        );
+        if (setRCakes) {
+          setRCakes((prevCakes) =>
+            prevCakes.map((c) => (c.id === updatedCake.id ? saved : c))
+          );
+        }
+        if (setFixedCakes) {
+          setFixedCakes((prevCakes) =>
+            prevCakes.map((c) => (c.id === updatedCake.id ? saved : c))
+          );
+        }
+        setAdminCCResponse([
+          "flex",
+          "none",
+          `Saved '${updatedCake.Name}' to Supabase!`,
+          "light-success",
+        ]);
+        setTimeout(() => {
+          setAdminCCResponse(["none", "none", "", "light-success"]);
+        }, 2000);
+        return saved;
+      } catch (err) {
+        console.error("Failed to save cake to Supabase:", err);
+        setAdminCCResponse([
+          "flex",
+          "none",
+          "Error saving cake to Supabase database",
+          "danger",
+        ]);
+        setTimeout(() => {
+          setAdminCCResponse(["none", "none", "", "danger"]);
+        }, 3000);
+        throw err;
+      }
+    },
+    [setAdminCakes, setRCakes, setFixedCakes]
+  );
+
+  const handleDeleteCake = useCallback(
+    async (cakeToDelete) => {
+      const confirmDelete = window.confirm(
+        `Are you sure you want to delete '${cakeToDelete.Name}'?`
+      );
+      if (!confirmDelete) return;
+
+      setAdminCCResponse([
+        "flex",
+        "flex",
+        `Deleting '${cakeToDelete.Name}' from Supabase...`,
+        "light-success",
+      ]);
+
+      try {
+        await deleteCakeFromSupabase(cakeToDelete.id);
+        const updatedCakes = AdminCakes.filter((c) => c.id !== cakeToDelete.id);
+        setAdminCakes(updatedCakes);
+        if (setRCakes) setRCakes(updatedCakes);
+        if (setFixedCakes) setFixedCakes(updatedCakes);
+        setNewCakeIds((prev) => {
+          const next = new Set(prev);
+          next.delete(cakeToDelete.id);
+          return next;
+        });
+
+        setAdminCCResponse([
+          "flex",
+          "none",
+          `Deleted '${cakeToDelete.Name}'`,
+          "light-success",
+        ]);
+        setTimeout(() => {
+          setAdminCCResponse(["none", "none", "", "light-success"]);
+        }, 2000);
+      } catch (err) {
+        console.error("Delete error:", err);
+        setAdminCCResponse([
+          "flex",
+          "none",
+          "Failed to delete from Supabase",
+          "danger",
+        ]);
+        setTimeout(() => {
+          setAdminCCResponse(["none", "none", "", "danger"]);
+        }, 3000);
+      }
+    },
+    [AdminCakes, setAdminCakes, setRCakes, setFixedCakes]
+  );
+
+  const handleAddCake = useCallback(async () => {
+    const nextId = AdminCakes.length
+      ? Math.max(
+          ...AdminCakes.map((c) => (typeof c.id === "number" ? c.id : 0))
+        ) + 1
+      : 0;
+
+    const newCake = {
+      id: nextId,
+      Name: `New Cake ${nextId}`,
+      "Image Link": "https://i.ibb.co/xjNzvx6/logo-noree.jpg",
+      Description: `Delicious freshly baked cake (${nextId})`,
+      Price: "N/A",
+      Tags: "Popular",
+      Likes: 0,
+    };
+
+    setAdminCCResponse([
+      "flex",
+      "flex",
+      "Adding cake to Supabase...",
+      "light-success",
+    ]);
+
+    try {
+      const inserted = await insertCakeToSupabase(newCake);
+      const updatedCakes = [inserted, ...AdminCakes];
+      setAdminCakes(updatedCakes);
+      if (setRCakes) setRCakes(updatedCakes);
+      if (setFixedCakes) setFixedCakes(updatedCakes);
+      setNewCakeIds((prev) => new Set(prev).add(nextId));
+
+      setAdminCCResponse([
+        "flex",
+        "none",
+        "New cake added to Supabase!",
+        "light-success",
+      ]);
+      setTimeout(() => {
+        setAdminCCResponse(["none", "none", "", "light-success"]);
+      }, 2000);
+    } catch (err) {
+      console.error("Insert cake error:", err);
+      setAdminCCResponse([
+        "flex",
+        "none",
+        "Failed to add cake to Supabase",
+        "danger",
+      ]);
+      setTimeout(() => {
+        setAdminCCResponse(["none", "none", "", "danger"]);
+      }, 3000);
+    }
+  }, [AdminCakes, setAdminCakes, setRCakes, setFixedCakes]);
+
+  const handleRefresh = useCallback(async () => {
+    setAdminCCResponse([
+      "flex",
+      "flex",
+      "Refreshing cakes from Supabase...",
+      "light-success",
+    ]);
+    const refreshed = await fetchCakesFromSupabase();
+    setAdminCakes(refreshed);
+    if (setRCakes) setRCakes(refreshed);
+    if (setFixedCakes) setFixedCakes(refreshed);
+    setNewCakeIds(new Set());
+    setActiveFilter("");
+    setSearchInput("");
+    setAdminCCResponse([
+      "flex",
+      "none",
+      "Cakes refreshed from Supabase!",
+      "light-success",
+    ]);
+    setTimeout(() => {
+      setAdminCCResponse(["none", "none", "", "light-success"]);
+    }, 1500);
+  }, [setAdminCakes, setRCakes, setFixedCakes]);
+
+  const handleSignOut = async () => {
+    await signOutAdmin();
+    setSession(null);
+  };
+
+  // 1. Show auth checking loader
+  if (isCheckingAuth) {
+    return (
+      <div
+        style={{
+          display: "flex",
+          minHeight: "80vh",
+          alignItems: "center",
+          justifyContent: "center",
+          flexDirection: "column",
+          gap: "1rem",
+        }}
+      >
+        <Loader2 size={32} className="spinner-border text-secondary" />
+        <p className="text-muted" style={{ margin: 0 }}>Verifying Supabase authentication...</p>
+      </div>
+    );
+  }
+
+  // 2. If unauthenticated, render the Login page!
+  if (!session) {
+    return (
+      <Login
+        onLoginSuccess={(newSession) => setSession(newSession)}
+        setdisplayNavNFooter={setdisplayNavNFooter}
+      />
+    );
+  }
+
+  // 3. Authenticated Admin Dashboard
   return (
-    <>
+    <div className="shadcn-container" style={{ minHeight: "100vh", backgroundColor: "#fafafa" }}>
+      {/* Toast Feedback Notification */}
       <div
         className={`d-${AdminCCResponse[0]} align-items-center gap-2 position-fixed btn btn-${AdminCCResponse[3]} opac`}
-        style={{ bottom: "10px", right: "10px" }}
+        style={{ bottom: "20px", right: "20px", zIndex: 1050, boxShadow: "0 4px 12px rgba(0,0,0,0.15)" }}
       >
         <div
           className={`spinner-border spinner-border-sm text-light d-${AdminCCResponse[1]}`}
@@ -233,8 +423,10 @@ const Admin = ({
         >
           <span className="visually-hidden">Updating...</span>
         </div>
-        <span>{AdminCCResponse[2]}</span>
+        <span style={{ fontWeight: 500 }}>{AdminCCResponse[2]}</span>
       </div>
+
+      {/* Admin Guide Modal */}
       <div
         className="modal fade"
         id="AdminGuideModal"
@@ -242,13 +434,15 @@ const Admin = ({
         aria-labelledby="AdminGuideModalLabel"
         aria-hidden="true"
       >
-        <div className="modal-dialog">
-          <div className="modal-content">
-            <div className="modal-header py-2">
-              <h4 className="modal-title" id="AdminGuideModal_title">
-                <img src="./apple-icon-114x114.png" alt="LogoNoree" />
-                Admin Guide
-              </h4>
+        <div className="modal-dialog modal-lg">
+          <div className="modal-content" style={{ borderRadius: "12px", border: "1px solid #e4e4e7" }}>
+            <div className="modal-header py-3 px-4" style={{ borderBottom: "1px solid #e4e4e7" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                <ShieldCheck size={22} style={{ color: "var(--color-design1)" }} />
+                <h4 className="modal-title fs-5" id="AdminGuideModal_title" style={{ margin: 0, fontWeight: 600 }}>
+                  Admin Guide & Instructions
+                </h4>
+              </div>
               <button
                 type="button"
                 className="btn-close"
@@ -256,27 +450,30 @@ const Admin = ({
                 aria-label="Close"
               ></button>
             </div>
-            <div className="modal-body">
-              <h5>Please read through the guide carefully:</h5>
-              {AdminGuideModalBodyContent.map((AGMBC) => (
-                <li key={`AdminGuideModalBodyContent${AGMBC[0]}`}>
-                  <h5>{AGMBC[0]}</h5>
-                  <span>
-                    {AGMBC.map(
-                      (value, i) =>
-                        i !== 0 && (
-                          <p key={`AdminGuideModalBodyContent${AGMBC[0] + i}`}>
-                            {i + ". " + value}
-                          </p>
-                        ),
-                    )}
-                  </span>
-                </li>
-              ))}
+            <div className="modal-body p-4">
+              <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+                {AdminGuideModalBodyContent.map((AGMBC) => (
+                  <div key={`AdminGuideModalBodyContent${AGMBC[0]}`} className="shadcn-card" style={{ padding: "1rem" }}>
+                    <h5 style={{ fontSize: "1rem", fontWeight: 600, marginBottom: "0.5rem", color: "#18181b" }}>
+                      {AGMBC[0]}
+                    </h5>
+                    <ul style={{ margin: 0, paddingLeft: "1.25rem", color: "#52525b", fontSize: "0.875rem" }}>
+                      {AGMBC.map(
+                        (value, i) =>
+                          i !== 0 && (
+                            <li key={`AdminGuideModalBodyContent${AGMBC[0] + i}`} style={{ marginBottom: "0.35rem" }}>
+                              {value}
+                            </li>
+                          )
+                      )}
+                    </ul>
+                  </div>
+                ))}
+              </div>
             </div>
-            <div className="modal-footer">
+            <div className="modal-footer px-4 py-3" style={{ borderTop: "1px solid #e4e4e7" }}>
               <button
-                className="btn btn-light-success opac"
+                className="shadcn-btn shadcn-btn-primary"
                 data-bs-dismiss="modal"
               >
                 I understand!
@@ -286,353 +483,155 @@ const Admin = ({
         </div>
       </div>
 
-      <div className="Admin-nav d-flex p-3 border-bottom">
-        <div className="left-admin-nav d-flex align-items-center m-0 p-0">
-          <p className="mb-0 d-flex">NSDB Admin</p>
-          <input
-            type="text"
-            className="form-control mx-2"
-            placeholder="Search Cakes"
-            onKeyUp={(e) =>
-              e.keyCode === 13 && AdminFilterCakeTiles(e.target.value)
-            }
-            onChange={(e) => setChangeAdminSearchCTInput(e.target.value)}
-          />
+      {/* Top Navbar */}
+      <header className="admin-header-bar">
+        <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+            <Cake size={22} style={{ color: "var(--color-design1, #f08d8b)" }} />
+            <span style={{ fontWeight: 700, fontSize: "1.125rem", letterSpacing: "-0.02em" }}>
+              NSDB Admin
+            </span>
+          </div>
+
+          {/* Search bar */}
+          <div style={{ position: "relative", minWidth: "260px" }}>
+            <Search
+              size={15}
+              style={{
+                position: "absolute",
+                left: "10px",
+                top: "50%",
+                transform: "translateY(-50%)",
+                color: "#a1a1aa",
+              }}
+            />
+            <input
+              type="text"
+              className="shadcn-input"
+              style={{ paddingLeft: "2rem" }}
+              placeholder="Search cakes by name, tags..."
+              value={searchInput}
+              onKeyUp={(e) => {
+                if (e.key === "Enter" || e.keyCode === 13) {
+                  handleSearch(e.target.value);
+                }
+              }}
+              onChange={(e) => {
+                setSearchInput(e.target.value);
+                if (e.target.value === "") {
+                  setActiveFilter("");
+                }
+              }}
+            />
+          </div>
+
           <button
-            className="btn btn-color-design1 opac"
-            onClick={() => {
-              AdminFilterCakeTiles(ChangeAdminSearchCTInput);
-            }}
+            type="button"
+            className="shadcn-btn shadcn-btn-secondary shadcn-btn-sm"
+            onClick={() => handleSearch(searchInput)}
           >
             Search
           </button>
         </div>
-        <div className="right-admin-nav d-flex">
-          <a href="." className="btn btn-color-design1 opac">
-            Go to Home
-          </a>
-          {/* <button
-            className="btn btn-light-success opac"
-            onClick={() => {
-              alert(JSON.stringify(AdminCakes));
-              EditfetchCakes(AdminCakes, setAdminCCResponse);
-            }}
-          >
-            Save Changes
-          </button> */}
-        </div>
-      </div>
-      <div className="Admin_cakes_count p-3">{AdminCountResponse}</div>
-      <div className="cake_content_wrapper-admin d-grid px-3 pb-3">
-        <div className="cake_content CContent_Add d-flex justify-content-center align-items-center">
-          <img
-            src="./ms-icon-310x310.png"
-            className="CContent_Add_Logo"
-            alt="NSDB's Logo"
-          />
-          <button
-            className="border-0"
-            onClick={() => {
-              setTimeout(() => {
-                let CakeTileId = AdminCakes.length
-                  ? Math.max(...AdminCakes.map((AC) => AC.id)) + 1
-                  : 0;
-                let CakeTile = {
-                  id: CakeTileId,
-                  Name: `Name Value ${CakeTileId}`,
-                  "Image Link": "https://i.ibb.co/xjNzvx6/logo-noree.jpg",
-                  Description: `Description Value ${CakeTileId}`,
-                  Price: `N/A`,
-                  Tags: `Popular`,
-                };
 
-                setAddedCakeTiles([], () =>
-                  setAddedCakeTiles([CakeTile, ...EditableAddedCakeTiles], () =>
-                    setAddedCakeTiles(
-                      JSON.parse(
-                        JSON.stringify(EditableAddedCakeTiles),
-                      ).reverse(),
-                    ),
-                  ),
-                );
-                setEditableAddedCakeTiles([
-                  CakeTile,
-                  ...EditableAddedCakeTiles,
-                ]);
-                setFixedCakes([...FixedCakes, CakeTile]);
-                setBackupEditableAddedCakeTiles([
-                  ...BackupEditableAddedCakeTiles,
-                  CakeTile,
-                ]);
-                setAdminCakes(() => [...AdminCakes, CakeTile]);
-                CakeEditJSONApi(
-                  "PUT",
-                  [...AdminCakes, CakeTile],
-                  setAdminCCResponse,
-                  "Success! Updated",
-                );
-              }, 1);
-            }}
-          >
-            Add +
-          </button>
-          <p
-            className={`btn my-2`}
-            onClick={() => {
-              setRCakes([]);
-              setAdminCakes([]);
-              setTimeout(async () => {
-                const RefreshedCakes = await fetchCakes();
-                setRCakes(RefreshedCakes);
-                setAdminCakes(RefreshedCakes);
-              }, 1);
-              setAddedCakeTiles([]);
-              setEditableAddedCakeTiles([]);
-            }}
-          >
-            <span className="pe-1">Refresh</span>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="16"
-              height="16"
-              fill="currentColor"
-              className="bi bi-arrow-clockwise adminCT_Refresh_icon"
-              viewBox="0 0 16 16"
-            >
-              <path
-                fillRule="evenodd"
-                d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"
-              />
-              <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z" />
-            </svg>
-          </p>
+        {/* Right Toolbar Actions */}
+        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
           <button
             type="button"
-            className="btn btn-lg shadow fs-6"
+            className="shadcn-btn shadcn-btn-primary"
+            onClick={handleAddCake}
+          >
+            <Plus size={16} /> Add Cake
+          </button>
+
+          <button
+            type="button"
+            className="shadcn-btn shadcn-btn-outline"
+            onClick={handleRefresh}
+            title="Reload latest from Supabase"
+          >
+            <RefreshCw size={15} /> Refresh
+          </button>
+
+          <button
+            type="button"
+            className="shadcn-btn shadcn-btn-outline"
             data-bs-toggle="modal"
             data-bs-target="#AdminGuideModal"
+            title="Help & Guide"
           >
-            Need Help?
+            <HelpCircle size={15} /> Help
+          </button>
+
+          <Link to="/" className="shadcn-btn shadcn-btn-outline" title="View Storefront">
+            <Home size={15} /> Store
+          </Link>
+
+          <button
+            type="button"
+            className="shadcn-btn shadcn-btn-destructive"
+            onClick={handleSignOut}
+            title={`Sign out (${session.user?.email})`}
+          >
+            <LogOut size={15} /> Sign Out
           </button>
         </div>
+      </header>
 
-        {AddedCakeTiles.length
-          ? AddedCakeTiles.map((ACKT, i) => (
-              <div
-                className="cake_content"
-                ref={elementRef}
-                key={`ACKT${ACKT + i}`}
+      {/* Sub-header Count & Status */}
+      <div
+        style={{
+          padding: "0.75rem 1.5rem",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          color: "#71717a",
+          fontSize: "0.875rem",
+          borderBottom: "1px solid #f4f4f5",
+        }}
+      >
+        <div>
+          <strong>{adminCountResponse}</strong>
+          {activeFilter && (
+            <span style={{ marginLeft: "0.5rem" }}>
+              (Filtered by "{activeFilter}" —{" "}
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveFilter("");
+                  setSearchInput("");
+                }}
+                style={{
+                  background: "none",
+                  border: "none",
+                  color: "var(--color-design1)",
+                  cursor: "pointer",
+                  padding: 0,
+                  textDecoration: "underline",
+                }}
               >
-                <h2 className="fs-5 btn btn-color-design1 opac">New!</h2>
-                <div className="cake_content_img">
-                  <Img
-                    src={ACKT["Image Link"]}
-                    unloader={
-                      <img
-                        src="./img/Background_SpecialCakes.png"
-                        alt="NoImage"
-                      ></img>
-                    }
-                    loader={
-                      <div className="d-flex h-100 justify-content-center align-items-center">
-                        <div
-                          className="spinner-border text-color-design1-hover"
-                          style={{ width: "3rem", height: "3rem" }}
-                          role="status"
-                        >
-                          <span className="visually-hidden">Loading...</span>
-                        </div>
-                      </div>
-                    }
-                    crossorigin="anonymous"
-                    alt={ACKT.Name}
-                  />
-                </div>
-                <div className="cake_content_text">
-                  {Object.keys(ACKT).map(
-                    (key, index) =>
-                      index !== 0 && (
-                        <p key={"cake_content" + key + index}>
-                          {key}:{" "}
-                          <button
-                            className={`btn btn-sm btn-primary overflow-hidden `}
-                            onClick={(e) =>
-                              e.target.innerHTML === "Toggle Text"
-                                ? (e.target.innerHTML = "Text: " + ACKT[key])
-                                : (e.target.innerHTML = "Toggle Text")
-                            }
-                            style={{ width: width - 30 }}
-                          >
-                            Toggle Text
-                          </button>
-                          {key === "Image Link" ? (
-                            <>
-                              <input
-                                type="file"
-                                className="form-control"
-                                accept="image/*"
-                                onChange={(e) => {
-                                  e.target.files[0] &&
-                                    encodeImageFileAsURL_AddedCakeTiles(
-                                      e,
-                                      key,
-                                      ACKT,
-                                      i,
-                                    );
-                                }}
-                              />
-                              <input
-                                type="text"
-                                //  value={cake.ImageLink}
+                Clear filter
+              </button>
+              )
+            </span>
+          )}
+        </div>
+        <div style={{ fontSize: "0.8125rem", color: "#a1a1aa" }}>
+          Logged in as <strong>{session.user?.email}</strong>
+        </div>
+      </div>
 
-                                className="form-control"
-                                placeholder={ACKT[key]}
-                                onChange={(e) => {
-                                  let ClonedCakes = JSON.parse(
-                                    JSON.stringify(AdminCakes),
-                                  );
-
-                                  ClonedCakes[AdminCakes.length - i - 1][key] =
-                                    e.target.value === ""
-                                      ? ACKT[key]
-                                      : e.target.value;
-
-                                  setAdminCakes(
-                                    () => {
-                                      return ClonedCakes;
-                                    },
-                                    () => {
-                                      setEditableAddedCakeTiles(() => {
-                                        let ClonedEACT = JSON.parse(
-                                          JSON.stringify(
-                                            EditableAddedCakeTiles,
-                                          ),
-                                        );
-                                        ClonedEACT[i][key] =
-                                          e.target.value === ""
-                                            ? ACKT[key]
-                                            : e.target.value;
-                                        setBackupEditableAddedCakeTiles(
-                                          ClonedEACT,
-                                        );
-                                        return ClonedEACT;
-                                      });
-                                    },
-                                  );
-                                }}
-                              />
-                            </>
-                          ) : (
-                            <input
-                              type="text"
-                              //  value={cake.ImageLink}
-
-                              className="form-control"
-                              placeholder={ACKT[key]}
-                              onChange={(e) => {
-                                let ClonedCakes = JSON.parse(
-                                  JSON.stringify(AdminCakes),
-                                );
-
-                                ClonedCakes[AdminCakes.length - i - 1][key] =
-                                  e.target.value === ""
-                                    ? ACKT[key]
-                                    : e.target.value;
-
-                                setAdminCakes(
-                                  () => {
-                                    return ClonedCakes;
-                                  },
-                                  () => {
-                                    setEditableAddedCakeTiles(() => {
-                                      let ClonedEACT = JSON.parse(
-                                        JSON.stringify(EditableAddedCakeTiles),
-                                      );
-                                      ClonedEACT[i][key] =
-                                        e.target.value === ""
-                                          ? ACKT[key]
-                                          : e.target.value;
-                                      setBackupEditableAddedCakeTiles(
-                                        ClonedEACT,
-                                      );
-                                      return ClonedEACT;
-                                    });
-                                  },
-                                );
-                              }}
-                            />
-                          )}
-                        </p>
-                      ),
-                  )}
-                </div>
-                <div className="cake_content_admin_btn d-flex">
-                  <button
-                    className="btn btn-light-success opac me-1"
-                    onClick={() => {
-                      setAddedCakeTiles(EditableAddedCakeTiles);
-                      adminHandleTimeOuts && clearTimeout(adminHandleTimeOuts);
-                      adminHandleTimeOuts = setTimeout(() => {
-                        CakeEditJSONApi(
-                          "PUT",
-                          AdminCakes,
-                          setAdminCCResponse,
-                          "Success! Updated",
-                        );
-                      }, 1000);
-                    }}
-                  >
-                    Save Changes
-                  </button>
-                  <button
-                    className="btn btn-color-design1 opac"
-                    onClick={() => {
-                      CakeEditJSONApi(
-                        "PUT",
-                        AdminCakes.filter((AC) => AC.id !== ACKT.id),
-                        setAdminCCResponse,
-                        "Success! Updated",
-                      );
-                      setAddedCakeTiles([], () =>
-                        setAddedCakeTiles(() => {
-                          return AddedCakeTiles.filter(
-                            (ADCT) => ADCT.id !== ACKT.id,
-                          );
-                        }),
-                      );
-                      setEditableAddedCakeTiles(
-                        EditableAddedCakeTiles.filter(
-                          (EADCT) => EADCT.id !== ACKT.id,
-                        ),
-                      );
-                      setAdminCakes(
-                        AdminCakes.filter((AC) => AC.id !== ACKT.id),
-                      );
-                    }}
-                  >
-                    Delete '{ACKT.Name}'{" "}
-                    <span style={{ color: "var(--bs-red)", marginLeft: "5px" }}>
-                      &#215;
-                    </span>
-                  </button>
-                </div>
-              </div>
-            ))
-          : null}
+      {/* Cake Cards Grid */}
+      <div className="admin-grid">
         <CakeTilesAdmin
-          Cakes={Cakes}
-          setRCakes={setRCakes}
-          AdminCakes={AdminCakes}
-          setAdminCakes={setAdminCakes}
-          CakeEditJSONApi={CakeEditJSONApi}
-          adminHandleTimeOuts={adminHandleTimeOuts}
-          setAdminCCResponse={setAdminCCResponse}
-          encodeImageFileAsURL_CakeTilesAdmin={
-            encodeImageFileAsURL_CakeTilesAdmin
-          }
+          cakes={displayedCakes}
+          newCakeIds={newCakeIds}
+          onImageUpload={handleImageUpload}
+          onSaveCake={handleSaveCake}
+          onDeleteCake={handleDeleteCake}
         />
       </div>
-    </>
+    </div>
   );
 };
 

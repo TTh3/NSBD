@@ -1,27 +1,34 @@
 import { Link } from "react-router-dom";
-import { Img } from "react-image";
-import { useEffect, useState } from "react";
-const MainHeaderContent = ({ FixedCakes }) => {
-  const [carouselFixedCakes, setCarouselFixedCakes] = useState([]);
-  useEffect(() => {
-    if (FixedCakes.length !== 0) {
-      setCarouselFixedCakes(
-        FixedCakes.filter((cake) => cake.Tags.includes("Carousel")).sort(
-          (a, b) => {
-            if (a.Name.toLowerCase() < b.Name.toLowerCase()) return -1;
-            if (a.Name.toLowerCase() === b.Name.toLowerCase()) return 0;
-            if (a.Name.toLowerCase() > b.Name.toLowerCase()) return 1;
-            return 0;
-          },
-        ),
-      );
-    }
+import { useMemo } from "react";
+
+const FALLBACK_IMG = "./img/Background_SpecialCakes.png";
+
+const handleImgError = (e) => {
+  e.currentTarget.onerror = null;
+  e.currentTarget.src = FALLBACK_IMG;
+};
+
+const MainHeaderContent = ({ FixedCakes = [] }) => {
+  const carouselFixedCakes = useMemo(() => {
+    if (!Array.isArray(FixedCakes) || FixedCakes.length === 0) return [];
+    return FixedCakes.filter((cake) =>
+      String(cake.Tags || "").includes("Carousel")
+    ).sort((a, b) =>
+      String(a.Name || "")
+        .toLowerCase()
+        .localeCompare(String(b.Name || "").toLowerCase())
+    );
   }, [FixedCakes]);
+
   return (
     <div className="MainHeaderContent py-4 px-5 container-fluid">
       <div className="row p-3">
-        <div className="MainHeaderContentText pt-4  ps-4 col-lg">
-          <img src="./img/HCake-design.png" alt="Cake Icons" />
+        <div className="MainHeaderContentText pt-4 ps-4 col-lg">
+          <img
+            src="./img/HCake-design.png"
+            alt="Decorative cake illustration"
+            decoding="async"
+          />
           <h1>
             Noree<span style={{ color: "var(--color-design1-hover)" }}>'</span>s
             <span style={{ color: "var(--color-design1)" }}> Sweet </span>
@@ -42,9 +49,10 @@ const MainHeaderContent = ({ FixedCakes }) => {
             </Link>
             <Link
               to="/Contact"
-              className="ms-3 p-2  shadow btn btn-sm btn-color-dark opac"
+              aria-label="Contact Us"
+              className="ms-3 p-2 shadow btn btn-sm btn-color-dark opac"
             >
-              <img src="./img/icons/about-us.png" alt="Followers Icon" />
+              <img src="./img/icons/about-us.png" alt="Contact Us" />
             </Link>
           </div>
         </div>
@@ -55,67 +63,41 @@ const MainHeaderContent = ({ FixedCakes }) => {
             data-bs-ride="carousel"
           >
             <div className="carousel-inner">
-              {/* <div className="carousel-item active">
-                  <img src="..." className="d-block w-100" alt="..." /> 
-                  <img
-                    src="./img/best-header-cake.jpg"
-                    className="shadow"
-                    id="MainHeaderContentImage"
-                    alt="Cake Header"
-                  />
-                </div> */}
-              <div className="carousel-item active ">
-                <img src="./img/Background_SpecialCakes.png" alt="CakeHeader" />
+              <div className="carousel-item active">
+                <img
+                  src={FALLBACK_IMG}
+                  alt="Noree's Bakery featured cakes"
+                  {...{ fetchpriority: "high" }}
+                />
               </div>
-              {
-                // eslint-disable-next-line
-                carouselFixedCakes &&
-                  carouselFixedCakes.map((Carouselcake, i) => (
-                    <div
-                      className="carousel-item"
-                      key={"CarouselCake-" + Carouselcake.Name}
-                    >
-                      <p className="position-absolute">
-                        {i + 1 + " of " + carouselFixedCakes.length}
-                      </p>
-                      <Img
-                        src={Carouselcake["Image Link"]}
-                        unloader={
-                          <img
-                            src="./img/Background_SpecialCakes.png"
-                            alt="NoImage"
-                          ></img>
-                        }
-                        loader={
-                          <div className="d-flex h-100 justify-content-center align-items-center">
-                            <div
-                              className="spinner-border text-color-design1-hover"
-                              style={{ width: "3rem", height: "3rem" }}
-                              role="status"
-                            >
-                              <span className="visually-hidden">
-                                Loading...
-                              </span>
-                            </div>
-                          </div>
-                        }
-                        alt={"Carousel" + Carouselcake.Name}
-                      />
-                      <Link
-                        to={`/Cakes?${Carouselcake.Name}`}
-                        className="btn btn-color-design1 opac fw-bold"
-                      >
-                        Visit This Cake!
-                      </Link>
-                    </div>
-                  ))
-              }
+              {carouselFixedCakes.map((Carouselcake, i) => (
+                <div
+                  className="carousel-item"
+                  key={`CarouselCake-${Carouselcake.id ?? Carouselcake.Name}`}
+                >
+                  <p className="position-absolute">
+                    {i + 1 + " of " + carouselFixedCakes.length}
+                  </p>
+                  <img
+                    src={Carouselcake["Image Link"] || FALLBACK_IMG}
+                    loading="lazy"
+                    decoding="async"
+                    {...{ fetchpriority: "low" }}
+                    onError={handleImgError}
+                    alt={Carouselcake.Name || "Featured cake"}
+                  />
+                  <Link
+                    to={`/Cakes?${encodeURIComponent(Carouselcake.Name || "")}`}
+                    className="btn btn-color-design1 opac fw-bold"
+                  >
+                    Visit This Cake!
+                  </Link>
+                </div>
+              ))}
             </div>
             <div
               className={`carousel-controllers d-${
-                carouselFixedCakes && carouselFixedCakes.length
-                  ? "block"
-                  : "none"
+                carouselFixedCakes.length ? "block" : "none"
               }`}
             >
               <button
@@ -147,9 +129,7 @@ const MainHeaderContent = ({ FixedCakes }) => {
               src="./img/logo_noree.jpg"
               className="logo"
               alt="Logo Noree"
-              onClick={() => {
-                window.location.assign("");
-              }}
+              decoding="async"
             />
           </div>
           <div className="carousel-indicators">
@@ -160,38 +140,24 @@ const MainHeaderContent = ({ FixedCakes }) => {
               data-bs-slide-to="0"
               aria-label="Slide 1"
             ></button>
-            {carouselFixedCakes &&
-              carouselFixedCakes.map((Carouselcake, i) => (
-                <button
-                  key={"CI-" + Carouselcake.Name}
-                  type="button"
-                  data-bs-target="#carouselMainHeader"
-                  data-bs-slide-to={i + 1}
-                  aria-label={`Slide ${i + 2}`}
-                >
-                  <Img
-                    src={Carouselcake["Image Link"]}
-                    unloader={
-                      <img
-                        src="./img/Background_SpecialCakes.png"
-                        alt="NoImage"
-                      ></img>
-                    }
-                    loader={
-                      <div className="d-flex w-100 h-100 justify-content-center align-items-center">
-                        <div
-                          className="spinner-border text-color-design1-hover"
-                          style={{ width: "3rem", height: "3rem" }}
-                          role="status"
-                        >
-                          <span className="visually-hidden">Loading...</span>
-                        </div>
-                      </div>
-                    }
-                    alt={"Carousel" + Carouselcake.Name}
-                  />
-                </button>
-              ))}
+            {carouselFixedCakes.map((Carouselcake, i) => (
+              <button
+                key={`CI-${Carouselcake.id ?? Carouselcake.Name}`}
+                type="button"
+                data-bs-target="#carouselMainHeader"
+                data-bs-slide-to={i + 1}
+                aria-label={`Slide ${i + 2}: ${Carouselcake.Name || "Cake"}`}
+              >
+                <img
+                  src={Carouselcake["Image Link"] || FALLBACK_IMG}
+                  loading="lazy"
+                  decoding="async"
+                  {...{ fetchpriority: "low" }}
+                  onError={handleImgError}
+                  alt={Carouselcake.Name || "Cake thumbnail"}
+                />
+              </button>
+            ))}
           </div>
         </div>
       </div>
