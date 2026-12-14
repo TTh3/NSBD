@@ -11,7 +11,7 @@ const Contact = () => {
           src="https://form.jotform.com/jaylord.silverio/norees-sweet-dough-and-batter"
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
-          style={{ width: "100%", height: "100%", border: 0 }}
+          style={{ width: "100%", minHeight: 400, height: "100vh", border: 0 }}
         />
       </div>
     </div>
